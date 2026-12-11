@@ -119,7 +119,7 @@ details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
 </style>
 </head>
 <body>
-<div class="demo" id="demoBar"><span>Modelo de demonstração · valores fictícios · tudo fica só no seu navegador</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
+<div class="demo" id="demoBar"><span>Modelo de demonstração · valores fictícios · nada é salvo: ao recarregar, volta ao exemplo</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
 
 <div class="wrap">
   <header class="head">
@@ -220,7 +220,7 @@ details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
 const CATS=[['Moradia','n'],['Mercado','n'],['Transporte','n'],['Saúde','n'],['Contas da casa','n'],['Educação','n'],['Lazer e restaurantes','d'],['Compras','d'],['Assinaturas','d'],['Outros','d'],['Reserva e investimentos','p'],['Dívidas e parcelas','p']];
 const GRP={n:['Necessidades',50,'var(--nec)','Moradia, mercado, transporte, saúde'],d:['Desejos',30,'var(--des)','Lazer, compras, assinaturas'],p:['Poupança',20,'var(--pou)','Reserva, investimentos e quitar dívidas']};
 const grpOf=c=>(CATS.find(x=>x[0]===c)||[0,'d'])[1];
-const PERSONAL=/\/meu-dinheiro\//.test(location.pathname);
+const PERSONAL=false;
 const KEY=PERSONAL?'meu-dinheiro-v1':'financas-demo-v1';
 const $=id=>document.getElementById(id);
 const brl=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -354,9 +354,9 @@ function sample(){
   return{months,fixas,goals,v:1};
 }
 const empty=()=>({months:{},fixas:[],goals:[{id:uid(),n:'Reserva de emergência',alvo:0,atual:0,auto:true}],v:1});
-let st;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){st=null}
+let st=null;try{localStorage.removeItem('financas-demo-v1')}catch(e){}
 if(!st||typeof st.months!=='object')st=PERSONAL?empty():sample();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{};
 let view={y:today.getFullYear(),m:today.getMonth()},lastDel=null,tt;
 const keyOf=()=>mk(view.y,view.m);
 const prevKey=k=>{const [y,m]=k.split('-').map(Number);return m===1?`${y-1}-12`:`${y}-${pad(m-1)}`};
@@ -423,8 +423,7 @@ function toast(msg,undo){$('toastT').textContent=msg;$('undo').hidden=!undo;$('t
 function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
 if(PERSONAL){['demoBar','ctaBox','sampleLink','hSample','reset'].forEach(id=>{const el=$(id);if(el)el.hidden=true});$('wipe').hidden=false;document.querySelector('.head p').textContent='Seu salário, seus gastos e suas metas. Tudo fica salvo só neste aparelho: faça backup de vez em quando.';
-  const ml=document.createElement('link');ml.rel='manifest';ml.href='manifest.webmanifest';document.head.appendChild(ml);
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}
+}
 $('wipe').onclick=()=>{if(!window.confirm('Apagar todos os seus dados deste aparelho? Faça um backup antes se quiser guardar.'))return;st=empty();view={y:today.getFullYear(),m:today.getMonth()};render();toast('Tudo apagado')};
 const opts=CATS.map(([c])=>`<option>${c}</option>`).join('');$('a-cat').innerHTML=opts;$('f-cat').innerHTML=opts;
 $('a-data').value=iso(today);render();
