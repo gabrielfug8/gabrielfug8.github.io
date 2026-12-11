@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estúdio Faixa Livre · portfólio</title>
+<meta name="claude:search" content="Modelo de portfólio para quem trabalha com áudio e produção visual, com um estúdio fictício. Tem uma linha do tempo de edição que toca uma faixa de verdade, faixas de áudio com forma de onda e comparação antes e depois da mixagem, trabalhos em vídeo filtrados por tipo, serviços com preço inicial e contato que monta a mensagem. Visual escuro de ilha de edição, com vermelho de gravação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a creative's shop window, confident and sensory
+   IDEA an editing suite: the page behaves like a timeline, with video clips, audio waveforms and a playhead that really plays
+   PICTURE a multi-track timeline (video, music, voice) with a moving playhead and a real generated track
+   COLOUR edit-suite black #0e0e10, warm white ink, record red #ff3b30, clip tones in muted violet, teal and sand
+   TYPE Syne 800 display + Inter text
+   LAYOUT laptop: name across the top, timeline full width beneath; then works grid, audio list, services, contact; phone: stacked */
+:root{color-scheme:dark;--bg:#0e0e10;--pn:#17171b;--pn2:#1f1f25;--ink:#f3f0ea;--mute:#a9a5ad;--line:#2b2b33;--rec:#ff3b30;--c1:#6c5ce7;--c2:#1fb5a8;--c3:#d9a65a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,Inter,sans-serif;margin:0;line-height:1.02;letter-spacing:-.02em}
+h1{font-size:clamp(40px,7vw,84px);font-weight:800}
+h2{font-size:clamp(30px,4vw,46px);font-weight:800;margin-bottom:22px}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rec);outline-offset:3px}
+.demo{background:var(--ink);color:var(--bg);font-size:14px;padding:8px max(4vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
+.demo a{font-weight:700}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1240px;margin:auto;padding:12px max(4vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav .brand{font-family:Syne,sans-serif;font-weight:800;font-size:19px;text-decoration:none;display:flex;align-items:center;gap:10px}
+nav .brand i{width:12px;height:12px;border-radius:50%;background:var(--rec);box-shadow:0 0 0 4px color-mix(in srgb,var(--rec) 25%,transparent)}
+nav .links{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--mute);font-weight:600;padding:8px 12px;border-radius:10px;font-size:15px}
+nav .links a:hover{color:var(--ink);background:var(--pn)}
+.band{padding:clamp(48px,7vw,96px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+.hero{padding-bottom:clamp(40px,5vw,64px)}
+.hero .tag{color:var(--rec);font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.hero .tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rec)}
+.hero .sub{font-size:clamp(18px,2vw,21px);color:var(--mute);max-width:46ch;margin-top:16px}
+.hero .row{display:flex;gap:24px 48px;justify-content:space-between;align-items:end;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--pn);font-weight:700;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+.tl{margin-top:clamp(32px,4vw,52px);background:var(--pn);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.tl .bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--rec);color:#fff;display:grid;place-items:center;flex:none}
+.play svg{width:22px;height:22px}
+.tc{font:600 15px ui-monospace,Menlo,monospace;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl .now{font-weight:700}
+.tl .now small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.tracks{position:relative;padding:10px 0 12px}
+.trk{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;height:62px}
+.trk>span{font-size:13px;color:var(--mute);font-weight:600;padding-left:16px}
+.lane{position:relative;height:50px;margin-right:16px}
+.clip{position:absolute;top:0;bottom:0;border-radius:8px;overflow:hidden}
+.clip b{position:absolute;left:8px;top:5px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgb(0 0 0 / .5);white-space:nowrap}
+.clip.v{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 85%,#000) 0 58px,color-mix(in srgb,var(--c) 70%,#000) 58px 60px)}
+.lane canvas{position:absolute;inset:0;width:100%;height:100%}
+.ph{position:absolute;top:0;bottom:0;width:2px;background:var(--rec);left:96px;pointer-events:none}
+.ph::before{content:"";position:absolute;top:-2px;left:-6px;border:7px solid transparent;border-top-color:var(--rec)}
+.ruler{display:grid;grid-template-columns:96px minmax(0,1fr);font:12px ui-monospace,Menlo,monospace;color:var(--mute);padding-top:8px}
+.ruler div{display:flex;justify-content:space-between;margin-right:16px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filt button{border:1px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 16px;font-weight:600}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.work{background:none;border:0;padding:0;text-align:left;display:grid;gap:10px}
+.work .cv{aspect-ratio:16/9;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.work .cv svg{width:100%;height:100%;display:block;transition:transform .4s}
+.work:hover .cv svg{transform:scale(1.04)}
+.work .cv span{position:absolute;right:10px;bottom:10px;background:rgb(0 0 0 / .65);font:600 12px ui-monospace,monospace;padding:2px 7px;border-radius:6px}
+.work .cv i{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgb(0 0 0 / .55);display:grid;place-items:center;opacity:0;transition:opacity .2s}
+.work:hover .cv i,.work:focus-visible .cv i{opacity:1}
+.work small{color:var(--mute);font-size:14px}
+.audio{background:var(--pn)}
+.alist{display:grid;gap:12px}
+.at{display:grid;grid-template-columns:52px minmax(0,1.1fr) minmax(0,2fr) auto;gap:16px;align-items:center;background:var(--pn2);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.at .play{width:46px;height:46px}
+.at .play svg{width:18px;height:18px}
+.at b{display:block}
+.at small{color:var(--mute);font-size:14px}
+.wave{height:54px;position:relative;cursor:pointer}
+.wave canvas{position:absolute;inset:0;width:100%;height:100%}
+.ab{display:flex;background:var(--bg);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.ab button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 12px;font-size:14px;font-weight:700;color:var(--mute)}
+.ab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.svc article{border-top:3px solid var(--c);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.svc .pr{font-weight:800;font-size:22px;margin-top:auto;letter-spacing:-.01em}
+.svc .pr small{font:500 14px Inter,sans-serif;color:var(--mute);display:block}
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+.about p+p{margin-top:12px}
+.gear{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.gear li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.gear li span{color:var(--mute)}
+.contact{background:var(--rec);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;align-items:start}
+.contact h2{margin-bottom:12px}
+form.ct{display:grid;gap:10px;background:rgb(0 0 0 / .18);padding:20px;border-radius:18px}
+form.ct label{font-weight:600;font-size:14px;display:grid;gap:4px}
+form.ct input,form.ct select,form.ct textarea{border:0;border-radius:10px;min-height:46px;padding:10px 12px;font-size:16px;background:#fff;color:#111}
+form.ct textarea{min-height:90px;resize:vertical}
+form.ct button{background:#111;color:#fff;border:0;border-radius:999px;min-height:50px;font-weight:700}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0 / .75);display:grid;place-items:center;z-index:50;padding:16px}
+.dlg .box{background:var(--pn);border:1px solid var(--line);border-radius:20px;max-width:760px;width:100%;overflow:hidden}
+.dlg .box .cv svg{width:100%;display:block;aspect-ratio:16/9}
+.dlg .body{padding:20px;display:grid;gap:8px}
+.dlg .cred{display:flex;gap:8px;flex-wrap:wrap}
+.dlg .cred span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mute)}
+.cta{max-width:1240px;margin:0 auto;padding:40px max(4vw,16px)}
+.cta>div{background:var(--pn);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+footer{padding:20px max(4vw,16px) 40px;color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:980px){.works{grid-template-columns:repeat(2,minmax(0,1fr))}.svc{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}.at{grid-template-columns:46px minmax(0,1fr) auto}.at .wave{grid-column:1/-1;grid-row:2}}
+@media(max-width:720px){.about,.contact .wrap{grid-template-columns:minmax(0,1fr)}nav .links{display:none}.trk{grid-template-columns:62px minmax(0,1fr);height:52px}.lane{height:42px}.ruler{grid-template-columns:62px minmax(0,1fr)}.trk>span{padding-left:10px;font-size:12px}}
+@media(max-width:560px){.works,.svc{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.work .cv svg{transition:none}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Modelo de demonstração · estúdio, trabalhos e preços fictícios · as faixas são geradas pelo navegador</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
+
+<nav aria-label="Principal"><div class="in">
+  <a class="brand" href="#topo"><i aria-hidden="true"></i>Faixa Livre</a>
+  <div class="links"><a href="#trabalhos">Trabalhos</a><a href="#audio">Áudio</a><a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></div>
+</div></nav>
+
+<header class="band hero" id="topo"><div class="wrap">
+  <div class="row">
+    <div>
+      <p class="tag">Agenda aberta para janeiro</p>
+      <h1>Estúdio Faixa Livre</h1>
+      <p class="sub">Produção musical, mixagem e videoclipes para artistas independentes e marcas. Do primeiro beat ao corte final.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn rec" href="#contato">Pedir orçamento</a><a class="btn" href="#trabalhos">Ver trabalhos</a></div>
+  </div>
+
+  <div class="tl" aria-label="Linha do tempo do showreel">
+    <div class="bar">
+      <button class="play" id="tlPlay" type="button" aria-label="Tocar showreel"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+      <div class="now"><span id="tlName">Showreel 2026</span><small id="tlInfo">Clique pra ouvir a faixa da timeline</small></div>
+      <span class="tc" id="tlTc" style="margin-left:auto">00:00:00</span>
+    </div>
+    <div class="tracks" id="tracks">
+      <div class="trk"><span>Vídeo</span><div class="lane" id="vLane"></div></div>
+      <div class="trk"><span>Música</span><div class="lane"><canvas id="mWave"></canvas></div></div>
+      <div class="trk"><span>Voz</span><div class="lane"><canvas id="vWave"></canvas></div></div>
+      <div class="ph" id="ph"></div>
+      <div class="ruler"><span></span><div id="ruler"></div></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band" id="trabalhos"><div class="wrap">
+  <h2>Trabalhos em vídeo</h2>
+  <div class="filt" id="filt"></div>
+  <div class="works" id="works"></div>
+</div></section>
+
+<section class="band audio" id="audio"><div class="wrap">
+  <h2>Ouça antes e depois</h2>
+  <p class="note" style="margin:-8px 0 22px;font-size:16px">Troque entre "antes" e "depois" com a faixa tocando pra ouvir o que a mixagem muda.</p>
+  <div class="alist" id="alist"></div>
+  <p class="note">Nesta demonstração as faixas são criadas pelo próprio navegador. No seu portfólio entram as suas músicas, ou players do Spotify, SoundCloud e YouTube.</p>
+</div></section>
+
+<section class="band" id="servicos"><div class="wrap">
+  <h2>Serviços</h2>
+  <div class="svc">
+    <article style="--c:var(--rec)"><h3>Produção musical</h3><p style="color:var(--mute)">Beat, arranjo e gravação de voz, do zero até a faixa pronta.</p><p class="pr"><small>a partir de</small>R$ 900 por faixa</p></article>
+    <article style="--c:var(--c1)"><h3>Mixagem e master</h3><p style="color:var(--mute)">Mix com até 3 rodadas de ajuste e master pronta pras plataformas.</p><p class="pr"><small>a partir de</small>R$ 450 por faixa</p></article>
+    <article style="--c:var(--c2)"><h3>Videoclipe</h3><p style="color:var(--mute)">Roteiro, captação em uma diária, edição e cor.</p><p class="pr"><small>a partir de</small>R$ 3.500</p></article>
+    <article style="--c:var(--c3)"><h3>Vídeo pra redes</h3><p style="color:var(--mute)">Pacote de cortes verticais com legenda e trilha.</p><p class="pr"><small>a partir de</small>R$ 600 por 4 vídeos</p></article>
+  </div>
+  <p class="note">Preços de exemplo.</p>
+</div></section>
+
+<section class="band" id="sobre" style="background:var(--pn)"><div class="wrap about">
+  <div>
+    <h2>Sobre o estúdio</h2>
+    <p>O Faixa Livre nasceu num quarto com tratamento acústico feito à mão e virou um estúdio de produção e audiovisual para quem está lançando o próprio trabalho.</p>
+    <p>A gente cuida do som e da imagem no mesmo lugar, então a música e o clipe já nascem conversando.</p>
+  </div>
+  <div>
+    <h3 style="margin-bottom:8px">Equipamento</h3>
+    <ul class="gear">
+      <li>Interface de áudio<span>8 entradas</span></li>
+      <li>Microfones<span>condensador e dinâmico</span></li>
+      <li>Monitores<span>5 polegadas, sala tratada</span></li>
+      <li>Câmeras<span>2 corpos, 4K 60p</span></li>
+      <li>Luz<span>kit de 3 pontos em LED</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band contact" id="contato"><div class="wrap">
+  <div>
+    <h2>Vamos fazer o seu lançamento?</h2>
+    <p style="font-size:18px;max-width:40ch">Conte o que você precisa. A mensagem já sai pronta, é só enviar.</p>
+  </div>
+  <form class="ct" id="ct" autocomplete="on">
+    <label for="c-nome">Seu nome<input id="c-nome" name="name" required></label>
+    <label for="c-serv">Serviço<select id="c-serv"><option>Produção musical</option><option>Mixagem e master</option><option>Videoclipe</option><option>Vídeo pra redes</option><option>Outro</option></select></label>
+    <label for="c-msg">Sobre o projeto<textarea id="c-msg" placeholder="Ex.: single de trap, lançamento em março"></textarea></label>
+    <button type="submit">Montar mensagem no WhatsApp</button>
+    <p style="font-size:14px;margin:0">Nesta demonstração você escolhe pra quem enviar. No seu portfólio, a mensagem vai direto pro seu número.</p>
+  </form>
+</div></section>
+
+<div class="cta"><div><div><h3 style="font-size:24px">Quer um portfólio assim pro seu trabalho?</h3><p style="color:var(--mute);margin-top:4px">Com seus vídeos, suas músicas, seus preços e seu contato.</p></div><a class="btn rec" href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20um%20portf%C3%B3lio%20para%20meu%20trabalho%20de%20%C3%A1udio%2Fv%C3%ADdeo." target="_blank" rel="noopener">Quero um desse</a></div></div>
+<footer>Estúdio Faixa Livre é um nome fictício · modelo criado por F.U.G</footer>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><div class="cv" id="dlgCv"></div><div class="body"><h3 id="dlgT"></h3><p id="dlgD" style="color:var(--mute)"></p><div class="cred" id="dlgC"></div><p class="note" style="margin:6px 0 0">No seu portfólio, aqui toca o vídeo do YouTube ou do Vimeo.</p><button class="btn" type="button" id="dlgX" style="justify-self:start;margin-top:6px">Fechar</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const WORKS=[
+ {t:'Maré Alta · videoclipe',k:'Videoclipe',d:'Clipe performático gravado em uma diária na praia, com cor quente e cortes no tempo do beat.',cr:['Direção','Edição','Cor'],dur:'3:42',p:['#ff6b4a','#6c5ce7','#1b1030'],s:1},
+ {t:'Feira da Vila · institucional',k:'Publicidade',d:'Filme curto para uma feira de artesanato de bairro, com trilha original.',cr:['Roteiro','Captação','Trilha'],dur:'1:00',p:['#d9a65a','#1fb5a8','#14231f'],s:2},
+ {t:'Noite de Rap · aftermovie',k:'Evento',d:'Resumo de uma batalha de rima, editado na mesma noite para as redes.',cr:['Captação','Edição'],dur:'2:15',p:['#ff3b30','#ffb800','#120c0c'],s:3},
+ {t:'Última Parada · curta',k:'Curta',d:'Curta de ficção de 12 minutos; som direto, desenho de som e mixagem.',cr:['Som direto','Desenho de som','Mix'],dur:'12:08',p:['#1fb5a8','#6c5ce7','#0b1418'],s:4},
+ {t:'Sabor de Casa · série pra redes',k:'Publicidade',d:'Quatro vídeos verticais para uma marmitaria, com legenda e trilha.',cr:['Captação','Edição','Legendas'],dur:'4 × 0:30',p:['#f0573a','#ffd166','#1a120c'],s:5},
+ {t:'Céu de Concreto · videoclipe',k:'Videoclipe',d:'Clipe em plano-sequência pelo centro da cidade à noite.',cr:['Direção','Steadicam','Cor'],dur:'3:05',p:['#6c5ce7','#ff3b30','#0d0b1a'],s:6}
+];
+const cover=(w,big)=>{let seed=w.s*999;const r=()=>(seed=seed*16807%2147483647)/2147483647;const [a,b,c]=w.p;let s=`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${w.s}${big?'b':''}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="320" height="180" fill="url(#g${w.s}${big?'b':''})"/>`;
+  s+=`<circle cx="${80+r()*160}" cy="${50+r()*60}" r="${30+r()*40}" fill="${b}" opacity=".85"/>`;
+  for(let i=0;i<5;i++)s+=`<rect x="${r()*320}" y="${110+r()*50}" width="${20+r()*60}" height="${60}" fill="${c}" opacity=".7"/>`;
+  s+=`<path d="M0 ${130+r()*20} Q 80 ${100+r()*30} 160 ${130} T 320 ${120+r()*20} V180 H0Z" fill="${c}"/><rect width="320" height="180" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="10"/></svg>`;return s};
+const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60),f=Math.floor((t%1)*24);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}:${String(f).padStart(2,'0')}`};
+
+/* ---------- works ---------- */
+let filt='Todos';
+const kinds=['Todos',...new Set(WORKS.map(w=>w.k))];
+function renderWorks(){
+  $('filt').innerHTML=kinds.map(k=>`<button type="button" aria-pressed="${k===filt}">${k}</button>`).join('');
+  $('works').innerHTML=WORKS.map((w,i)=>({w,i})).filter(({w})=>filt==='Todos'||w.k===filt).map(({w,i})=>`<button class="work" type="button" data-w="${i}"><div class="cv">${cover(w)}<span>${w.dur}</span><i><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M8 5v14l11-7z"/></svg></i></div><div><h3>${w.t}</h3><small>${w.k} · ${w.cr.join(', ')}</small></div></button>`).join('');
+}
+renderWorks();
+$('filt').onclick=e=>{const b=e.target.closest('button');if(b){filt=b.textContent;renderWorks()}};
+let lastFocus=null;
+$('works').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=WORKS[+b.dataset.w];lastFocus=b;$('dlgCv').innerHTML=cover(w,true);$('dlgT').textContent=w.t;$('dlgD').textContent=w.d;$('dlgC').innerHTML=w.cr.map(c=>`<span>${c}</span>`).join('')+`<span>${w.dur}</span>`;$('dlg').hidden=false;$('dlgX').focus()};
+const closeDlg=()=>{$('dlg').hidden=true;if(lastFocus)lastFocus.focus()};
+$('dlgX').onclick=closeDlg;$('dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)closeDlg()});
+
+/* ---------- audio synthesis ---------- */
+const SR=22050;
+const NOTE=n=>440*2**((n-69)/12);
+async function render(cfg,mixed){
+  const len=cfg.bars*4*60/cfg.bpm;const ctx=new OfflineAudioContext(2,Math.ceil(len*SR),SR);
+  const master=ctx.createGain();master.gain.value=mixed?.9:.75;
+  let out=master;
+  if(mixed){const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.15;master.connect(comp);comp.connect(ctx.destination)}else master.connect(ctx.destination);
+  const bus=(gain,pan,filt)=>{const g=ctx.createGain();g.gain.value=gain;let n=g;if(filt){const f=ctx.createBiquadFilter();f.type=filt[0];f.frequency.value=filt[1];if(filt[2])f.gain.value=filt[2];g.connect(f);n=f}const p=ctx.createStereoPanner();p.pan.value=pan;n.connect(p);p.connect(master);return g};
+  const M=mixed?{k:.9,s:.55,h:.22,b:.5,c:.22,v:.35}:{k:1.4,s:.9,h:.5,b:.9,c:.12,v:.2};
+  const kick=bus(M.k,0,mixed?['lowshelf',90,3]:null),snare=bus(M.s,mixed?.05:0,null),hat=bus(M.h,mixed?.35:0,mixed?['highpass',6000]:null),bass=bus(M.b,0,mixed?['lowpass',900]:['lowpass',2400]),chord=bus(M.c,mixed?-.3:0,mixed?['lowpass',3200]:null),lead=bus(M.v,mixed?.15:0,mixed?['peaking',2500,3]:null);
+  const noise=ctx.createBuffer(1,SR,SR);const nd=noise.getChannelData(0);let s=cfg.seed;for(let i=0;i<nd.length;i++){s=s*16807%2147483647;nd[i]=s/1073741823.5-1}
+  const beat=60/cfg.bpm;const step=beat/4;
+  for(let bar=0;bar<cfg.bars;bar++){
+    const t0=bar*4*beat;const ch=cfg.prog[bar%cfg.prog.length];
+    for(let i=0;i<16;i++){const t=t0+i*step;
+      if(cfg.kick[i]==='x'){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(kick);o.start(t);o.stop(t+.4)}
+      if(cfg.snare[i]==='x'){const n=ctx.createBufferSource();n.buffer=noise;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;const g=ctx.createGain();g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);n.connect(f);f.connect(g);g.connect(snare);n.start(t,(i*.07)%.8);n.stop(t+.22)}
+      if(cfg.hat[i]==='x'){const n=ctx.createBufferSource();n.buffer=noise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=ctx.createGain();g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(f);f.connect(g);g.connect(hat);n.start(t,(i*.13)%.8);n.stop(t+.06)}
+      if(cfg.bass[i]==='x'){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=NOTE(ch[0]-12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+step*1.8);o.connect(g);g.connect(bass);o.start(t);o.stop(t+step*2)}
+    }
+    ch.forEach(n=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=NOTE(n);g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(.25,t0+.3);g.gain.linearRampToValueAtTime(.0001,t0+4*beat);o.connect(g);g.connect(chord);o.start(t0);o.stop(t0+4*beat)});
+    if(cfg.lead)cfg.lead[bar%cfg.lead.length].forEach((n,i)=>{if(n==null)return;const t=t0+i*beat;const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=NOTE(n);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+beat*.9);o.connect(g);g.connect(lead);o.start(t);o.stop(t+beat)});
+  }
+  return ctx.startRendering();
+}
+const TRACKS=[
+ {id:'a',n:'Maré Alta',info:'Pop · 98 BPM · produção e mix',bpm:98,bars:8,seed:7,prog:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],kick:'x.....x...x.....',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.xx',bass:'x.....x...x.....',lead:[[69,null,67,64],[65,null,64,60],[64,67,null,72],[71,null,67,null]]},
+ {id:'b',n:'Céu de Concreto',info:'Trap · 140 BPM · mix e master',bpm:140,bars:8,seed:21,prog:[[50,53,57],[50,53,57],[46,50,53],[48,52,55]],kick:'x......x..x.....',snare:'........x.......',hat:'xxx.xxx.xxxxx.xx',bass:'x......x..x.....',lead:[[74,null,72,69],[null,74,null,77],[70,null,69,65],[67,69,null,null]]},
+ {id:'c',n:'Café da Manhã',info:'Lo-fi · 84 BPM · beat',bpm:84,bars:6,seed:33,prog:[[60,64,67,71],[57,60,64,67],[62,65,69,72]],kick:'x.......x.x.....',snare:'....x.......x...',hat:'x...x...x...x...',bass:'x.......x.......',lead:null}
+];
+const BUF={};let actx=null;
+async function getBuf(t,mixed){const k=t.id+(mixed?'m':'r');if(!BUF[k])BUF[k]=await render(t,mixed);return BUF[k]}
+
+/* ---------- waveform ---------- */
+function peaks(buf,n){const d=buf.getChannelData(0),step=Math.floor(d.length/n),out=[];for(let i=0;i<n;i++){let m=0;for(let j=i*step;j<(i+1)*step;j+=4){const v=Math.abs(d[j]);if(v>m)m=v}out.push(m)}return out}
+function drawWave(cv,buf,prog,col){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const css=getComputedStyle(document.documentElement);const muted=css.getPropertyValue('--line').trim()||'#2b2b33';const hot=col||css.getPropertyValue('--rec').trim();
+  const bw=3,gap=2,n=Math.max(8,Math.floor(W/(bw+gap)));const p=buf?peaks(buf,n):Array(n).fill(.08);const mx=Math.max(...p,.01);
+  for(let i=0;i<n;i++){const h=Math.max(2,p[i]/mx*(H-4));c.fillStyle=i/n<prog?hot:muted;c.fillRect(i*(bw+gap),(H-h)/2,bw,h)}}
+
+/* ---------- player ---------- */
+const P={src:null,trk:null,mixed:true,start:0,off:0,raf:0};
+const st={a:{mixed:true},b:{mixed:true},c:{mixed:true}};
+function stop(keep){if(P.src){P.src.onended=null;try{P.src.stop()}catch(e){}P.off=keep?actx.currentTime-P.start+P.off:0;P.src=null}cancelAnimationFrame(P.raf);updateBtns()}
+async function play(id,from){
+  if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
+  const t=TRACKS.find(x=>x.id===id);const mixed=id==='tl'?true:st[id].mixed;const buf=await getBuf(id==='tl'?TRACKS[0]:t,mixed);
+  if(P.src)stop(false);P.trk=id;P.off=from||0;
+  const s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);s.start(0,P.off);P.src=s;P.start=actx.currentTime;P.buf=buf;
+  s.onended=()=>{if(P.src===s){P.src=null;P.off=0;updateBtns();tick(true)}};
+  updateBtns();tick();
+}
+function pos(){return P.src?Math.min(P.buf.duration,actx.currentTime-P.start+P.off):P.off}
+function tick(once){
+  const id=P.trk;if(!id)return;const p=P.buf?pos()/P.buf.duration:0;
+  if(id==='tl'){drawTl(p);$('tlTc').textContent=fmt(pos())}
+  else{const t=TRACKS.find(x=>x.id===id);const cv=document.querySelector(`[data-wave="${id}"] canvas`);drawWave(cv,BUF[id+(st[id].mixed?'m':'r')],p);document.querySelector(`[data-time="${id}"]`).textContent=fmt(pos()).slice(0,5)+' / '+fmt(P.buf.duration).slice(0,5)}
+  if(!once&&P.src)P.raf=requestAnimationFrame(()=>tick());
+}
+const ICON={p:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',s:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'};
+function updateBtns(){
+  const on=id=>P.src&&P.trk===id;
+  $('tlPlay').innerHTML=on('tl')?ICON.s:ICON.p;$('tlPlay').setAttribute('aria-label',on('tl')?'Pausar showreel':'Tocar showreel');
+  document.querySelectorAll('[data-play]').forEach(b=>{const id=b.dataset.play;b.innerHTML=on(id)?ICON.s:ICON.p;b.setAttribute('aria-label',(on(id)?'Pausar ':'Tocar ')+TRACKS.find(t=>t.id===id).n)});
+}
+
+/* ---------- timeline ---------- */
+const CLIPS=[[0,.22,'Maré Alta','--c3'],[.22,.47,'Feira da Vila','--c2'],[.47,.7,'Noite de Rap','--rec'],[.7,1,'Céu de Concreto','--c1']];
+$('vLane').innerHTML=CLIPS.map(([a,b,n,c])=>`<div class="clip v" style="left:${a*100}%;width:calc(${(b-a)*100}% - 3px);--c:var(${c})"><b>${n}</b></div>`).join('');
+let tlBuf=null,voxPk=null;
+function drawTl(p){
+  const lane=$('mWave').parentElement;const L=lane.offsetLeft,W=lane.clientWidth;
+  $('ph').style.left=(L+p*W)+'px';
+  drawWave($('mWave'),tlBuf,p);
+  const cv=$('vWave');const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const css=getComputedStyle(document.documentElement);let seed=5;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  [[.05,.18],[.3,.42],[.55,.66],[.78,.95]].forEach(([a,b])=>{for(let x=a*w;x<b*w;x+=5){const hh=4+r()*(h-10);c.fillStyle=x/w<p?css.getPropertyValue('--c2'):css.getPropertyValue('--line');c.fillRect(x,(h-hh)/2,3,hh)}});
+}
+function ruler(){const d=TRACKS[0].bars*4*60/TRACKS[0].bpm;const n=innerWidth<600?3:6;$('ruler').innerHTML=Array.from({length:n+1},(_,i)=>`<span>${fmt(d*i/n).slice(0,5)}</span>`).join('')}
+$('tlPlay').onclick=async()=>{if(P.src&&P.trk==='tl'){stop(true);return}$('tlInfo').textContent='Gerando a faixa…';await play('tl',P.trk==='tl'?P.off:0);$('tlInfo').textContent='Trilha: Maré Alta · produção, mix e master'};
+$('tracks').addEventListener('click',async e=>{const lane=e.target.closest('.lane');if(!lane||!tlBuf)return;const r=lane.getBoundingClientRect();const p=(e.clientX-r.left)/r.width;await play('tl',p*tlBuf.duration)});
+
+/* ---------- audio list ---------- */
+$('alist').innerHTML=TRACKS.map(t=>`<div class="at"><button class="play" type="button" data-play="${t.id}" aria-label="Tocar ${t.n}">${ICON.p}</button><div><b>${t.n}</b><small>${t.info}</small></div><div class="wave" data-wave="${t.id}" role="slider" tabindex="0" aria-label="Posição de ${t.n}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas></canvas></div><div style="display:grid;gap:6px;justify-items:end"><div class="ab" role="group" aria-label="Antes ou depois da mixagem"><button type="button" data-ab="${t.id}" data-m="0" aria-pressed="false">Antes</button><button type="button" data-ab="${t.id}" data-m="1" aria-pressed="true">Depois</button></div><span class="tc" data-time="${t.id}" style="font-size:13px">00:00</span></div></div>`).join('');
+$('alist').addEventListener('click',async e=>{
+  const pb=e.target.closest('[data-play]');
+  if(pb){const id=pb.dataset.play;if(P.src&&P.trk===id){stop(true);return}await play(id,P.trk===id?P.off:0);return}
+  const ab=e.target.closest('[data-ab]');
+  if(ab){const id=ab.dataset.ab;const m=ab.dataset.m==='1';if(st[id].mixed===m)return;st[id].mixed=m;ab.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===ab));
+    const playing=P.src&&P.trk===id;const at=P.trk===id?pos():0;if(playing)await play(id,at);else{await getBuf(TRACKS.find(t=>t.id===id),m);drawWave(document.querySelector(`[data-wave="${id}"] canvas`),BUF[id+(m?'m':'r')],P.trk===id&&P.buf?at/P.buf.duration:0)}return}
+  const wv=e.target.closest('[data-wave]');
+  if(wv){const id=wv.dataset.wave;const r=wv.getBoundingClientRect();const buf=await getBuf(TRACKS.find(t=>t.id===id),st[id].mixed);await play(id,(e.clientX-r.left)/r.width*buf.duration)}
+});
+
+/* ---------- contact ---------- */
+$('ct').onsubmit=e=>{e.preventDefault();const n=$('c-nome').value.trim();if(!n){$('c-nome').focus();return}
+  const m=`Oi, Estúdio Faixa Livre! Sou ${n}.\nServiço: ${$('c-serv').value}${$('c-msg').value.trim()?`\nSobre o projeto: ${$('c-msg').value.trim()}`:''}`;
+  const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+
+/* ---------- boot: pre-render waveforms ---------- */
+(async()=>{
+  ruler();drawTl(0);
+  TRACKS.forEach(t=>drawWave(document.querySelector(`[data-wave="${t.id}"] canvas`),null,0));
+  try{
+    tlBuf=await getBuf(TRACKS[0],true);drawTl(0);
+    for(const t of TRACKS){const b=await getBuf(t,true);drawWave(document.querySelector(`[data-wave="${t.id}"] canvas`),b,0);document.querySelector(`[data-time="${t.id}"]`).textContent='00:00 / '+fmt(b.duration).slice(0,5)}
+  }catch(e){$('tlInfo').textContent='Seu navegador não conseguiu gerar o áudio.'}
+})();
+const ro=new ResizeObserver(()=>{ruler();drawTl(P.trk==='tl'&&P.buf?pos()/P.buf.duration:0);TRACKS.forEach(t=>{const b=BUF[t.id+(st[t.id].mixed?'m':'r')];drawWave(document.querySelector(`[data-wave="${t.id}"] canvas`),b,P.trk===t.id&&P.buf?pos()/P.buf.duration:0)})});
+ro.observe(document.body);
+}
+</script>
+</body>
+</html>

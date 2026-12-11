@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>F.U.G Portfólio</title>
-<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra modelos prontos para pequenos negócios (cardápio com pedido no WhatsApp, calculadora de preço, caixa do MEI e finanças pessoais com leitura de holerite) e os projetos Torre de Controle (triagem de chamados de entrega), F.U.G (organizador de coleções e radar de preços), Fichário da Facul (agenda e caderno de estudos) e um robô de parciais horárias, os serviços oferecidos, como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
+<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra modelos prontos para pequenos negócios (cardápio com pedido no WhatsApp, calculadora de preço, caixa do MEI e finanças pessoais com leitura de holerite), um modelo de portfólio para quem trabalha com áudio e vídeo com formulário de briefing e os projetos Torre de Controle (triagem de chamados de entrega), F.U.G (organizador de coleções e radar de preços), Fichário da Facul (agenda e caderno de estudos) e um robô de parciais horárias, os serviços oferecidos, como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -94,6 +94,10 @@ nav.top .links a:hover{color:var(--ink);background:var(--card)}
 .model .for{font-size:14px;color:var(--pul);font-weight:600;margin-top:auto}
 .model .acts{display:flex;gap:8px;flex-wrap:wrap}
 .model .btn{min-height:44px;padding:8px 14px;font-size:15px}
+.model.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-content:start;border-color:var(--pk)}
+.model.wide .mshot{grid-row:1/7;margin:0}
+.model.wide h3{font-size:clamp(22px,2.4vw,30px)}
+.model.wide .for{margin-top:0}
 @media(max-width:980px){.mgrid{grid-template-columns:minmax(0,1fr)}.model{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:20px}.mshot{grid-row:1/7}}
 @media(max-width:640px){.model{display:flex}}
 .serv{background:var(--bg)}
@@ -293,6 +297,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
         <p class="mute">Lê o holerite em PDF ou foto, separa proventos e descontos e mostra para onde vai o salário pelo método 50/30/20, com gastos, contas fixas e metas.</p>
         <p class="for">Para quem quer organizar o próprio salário, ou empresas que querem dar isso à equipe</p>
         <div class="acts"><a class="btn main" href="modelos/financas/">Testar o modelo</a><a class="btn" href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20um%20app%20de%20finan%C3%A7as%20pessoais." target="_blank" rel="noopener">Quero um desse</a></div>
+      </article>
+      <article class="model wide">
+        <a class="mshot" href="modelos/audiovisual/"><img src="modelos/audiovisual.jpg" alt="Portfólio do Estúdio Faixa Livre com linha do tempo de edição, trabalhos e player de antes e depois da mixagem"></a>
+        <span class="kind">Portfólio para áudio e vídeo</span>
+        <h3>Seu portfólio de produtor, músico, fotógrafo ou filmmaker</h3>
+        <p class="mute">Seus trabalhos com vídeo, player de música, antes e depois da mixagem, serviços com preço e contato direto no WhatsApp. Você responde um briefing, manda seus links e materiais, e eu monto com a sua cara.</p>
+        <p class="for">Para produtores musicais, beatmakers, DJs, músicos, fotógrafos, filmmakers e editores</p>
+        <div class="acts"><a class="btn main" href="briefing/">Começar meu portfólio</a><a class="btn" href="modelos/audiovisual/">Ver o modelo</a></div>
       </article>
     </div>
   </div>

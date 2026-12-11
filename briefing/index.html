@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Briefing do seu portfólio</title>
+<meta name="claude:search" content="Formulário de briefing para encomendar um portfólio de áudio, música, foto ou vídeo. A pessoa conta quem é, o objetivo, os trabalhos, serviços e preços, o estilo visual e as funções que quer, junta links, fotos e vídeos, e envia tudo organizado por WhatsApp ou e-mail. Visual escuro em roxo e rosa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work form for a creative client: friendly, quick to fill, nothing forgotten
+   IDEA a production brief sheet: numbered sections like a call sheet, with a running checklist beside it
+   PICTURE the live checklist/progress panel that fills as sections are completed, ending in the finished brief
+   COLOUR F.U.G night #0c0816, panels #1b1430, purple #9333ea, pink #ec4899 for actions, green for done
+   TYPE Inter 900 titles + Inter text
+   LAYOUT laptop: form column left, sticky progress right; phone: one column, slim progress bar on top */
+:root{color-scheme:dark;--bg:#0c0816;--bg2:#140e22;--card:#1b1430;--line:#2e2449;--ink:#f4efff;--mute:#b7accf;--pu:#9333ea;--pk:#ec4899;--pul:#c084fc;--ok:#4ade80}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:900}
+h2{font-size:24px;font-weight:800}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pk);outline-offset:3px}
+.top{background:var(--pu);padding:16px max(4vw,16px)}
+.top .in{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top a{font-weight:900;letter-spacing:.12em;text-decoration:none}
+.top span{font-size:14px;opacity:.9}
+.head{max-width:1180px;margin:auto;padding:36px max(4vw,16px) 8px}
+.head p{color:var(--mute);margin-top:12px;max-width:62ch;font-size:17px}
+.main{max-width:1180px;margin:auto;padding:20px max(4vw,16px) 60px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:18px}
+.sec h2{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec h2 i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--pu);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none}
+.sec.done h2 i{background:var(--ok);color:#06200f}
+.sec>p.d{color:var(--mute);margin-bottom:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f>span,.f>label{font-weight:600;font-size:15px}
+.f small{color:var(--mute);font-size:13px}
+.req::after{content:" *";color:var(--pk)}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px;width:100%}
+textarea{min-height:96px;resize:vertical}
+input[type=color]{padding:4px;width:64px;height:46px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer;user-select:none}
+.chips input:checked+span{background:var(--pk);border-color:var(--pk);color:#1a0612}
+.chips input:focus-visible+span{outline:2px solid var(--pk);outline-offset:2px}
+.rep{display:grid;gap:10px;margin-bottom:10px}
+.ri{display:grid;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative}
+.ri .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 110px;gap:8px}
+.ri .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.rm{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--mute);font-size:18px}
+.rm:hover{background:var(--card);color:var(--pk)}
+.ri .head2{font-size:13px;color:var(--mute);font-weight:700;padding-right:40px}
+.add{border:1px dashed var(--line);background:none;border-radius:12px;min-height:44px;width:100%;font-weight:700;color:var(--pul)}
+.add:hover{border-color:var(--pul)}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.files{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
+.files.over{border-color:var(--pk);background:color-mix(in srgb,var(--pk) 8%,transparent)}
+.files p{color:var(--mute);font-size:15px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--pul)}
+.btn.main{background:var(--pk);border-color:var(--pk);color:#1a0612}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px;text-align:left}
+.th{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;font-size:12px}
+.th img,.th .ph{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;background:var(--bg);color:var(--mute);font-weight:700}
+.th p{padding:6px 8px;overflow-wrap:anywhere;color:var(--mute)}
+.th button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:8px;border:0;background:rgb(0 0 0 / .7);color:#fff}
+.side{position:sticky;top:16px;display:grid;gap:14px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.prog .pc{font-size:40px;font-weight:900;line-height:1}
+.prog .bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin:10px 0 14px}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pu),var(--pk));width:0;transition:width .3s}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps a{display:flex;gap:10px;align-items:center;text-decoration:none;padding:6px 8px;border-radius:10px;color:var(--mute);font-weight:600;font-size:15px}
+.steps a:hover{background:var(--bg2);color:var(--ink)}
+.steps a i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;font-style:normal;display:grid;place-items:center;font-size:12px}
+.steps a.ok{color:var(--ink)}
+.steps a.ok i{background:var(--ok);border-color:var(--ok);color:#06200f}
+.steps a.ok i::after{content:"✓"}
+.saved{font-size:13px;color:var(--mute)}
+.final{background:linear-gradient(0deg,var(--card),var(--card)) padding-box;border:1px solid var(--pk)}
+.final .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto;overflow-wrap:anywhere;margin:14px 0 0}
+.err{color:var(--pk);font-weight:700;margin-top:10px}
+.tip{background:var(--bg2);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-weight:700;z-index:30}
+@media(max-width:940px){.main{grid-template-columns:minmax(0,1fr)}.side{position:sticky;top:0;z-index:5;order:-1}.prog{border-radius:0 0 16px 16px;padding:12px 16px}.prog .pc{font-size:22px;display:inline}.steps{display:none}.prog .bar{margin:6px 0 0}.prog h3{display:none}}
+@media(max-width:620px){.g2,.links,.ri .row,.ri .row2{grid-template-columns:minmax(0,1fr)}.sec{padding:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prog .bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a href="../">F.U.G</a><span>Briefing de portfólio · áudio, música, foto e vídeo</span></div></div>
+
+<header class="head">
+  <h1>Vamos montar o seu portfólio</h1>
+  <p>Responda com calma. Quanto mais você contar e mandar, mais o portfólio fica com a sua cara. O que você preenche fica salvo neste aparelho até você enviar. Leva uns 10 minutos.</p>
+</header>
+
+<div class="main">
+  <form id="bf" novalidate autocomplete="on">
+
+    <section class="sec" id="s1" data-sec>
+      <h2><i>1</i>Sobre você</h2>
+      <p class="d">Quem aparece no portfólio e o que você faz.</p>
+      <div class="g2">
+        <div class="f"><label for="nome" class="req">Nome ou nome artístico</label><input id="nome" name="nome" required></div>
+        <div class="f"><label for="cidade">Cidade</label><input id="cidade" name="cidade" placeholder="Ex.: São Paulo, SP"></div>
+      </div>
+      <div class="f"><span class="req">Sua área</span><small>Marque tudo o que você faz.</small>
+        <div class="chips" data-group="areas">
+          
+        </div>
+      </div>
+      <div class="f"><label for="bio">Conte em poucas frases quem você é</label><textarea id="bio" name="bio" placeholder="Ex.: Produtor de trap e R&B há 5 anos, já produzi para artistas independentes da zona leste..."></textarea></div>
+      <div class="f"><label for="exp">Há quanto tempo trabalha com isso?</label><select id="exp" name="exp"><option value="">Escolha</option><option>Menos de 1 ano</option><option>1 a 3 anos</option><option>3 a 5 anos</option><option>Mais de 5 anos</option></select></div>
+    </section>
+
+    <section class="sec" id="s2" data-sec>
+      <h2><i>2</i>Objetivo</h2>
+      <p class="d">O que você quer que o portfólio faça por você.</p>
+      <div class="f"><span class="req">Pra que é o portfólio?</span>
+        <div class="chips" data-group="objetivos"></div>
+      </div>
+      <div class="f"><label for="publico">Quem você quer que veja?</label><input id="publico" name="publico" placeholder="Ex.: artistas independentes, agências, marcas de moda, noivos"></div>
+    </section>
+
+    <section class="sec" id="s3" data-sec>
+      <h2><i>3</i>Seus trabalhos</h2>
+      <p class="d">Os trabalhos que vão aparecer. Coloque os melhores primeiro (entre 3 e 12 é o ideal).</p>
+      <div class="rep" id="works"></div>
+      <button type="button" class="add" id="addWork">+ Adicionar trabalho</button>
+    </section>
+
+    <section class="sec" id="s4" data-sec>
+      <h2><i>4</i>Links e materiais</h2>
+      <p class="d">Onde estão as suas coisas. Arquivos grandes (vídeos, sessões, fotos em alta) mande numa pasta do Google Drive, Dropbox ou WeTransfer e cole o link.</p>
+      <div class="f"><label for="drive" class="req">Pasta com seus materiais</label><input id="drive" name="drive" type="url" inputmode="url" placeholder="https://drive.google.com/..."><small>Logo, fotos suas, fotos de bastidor, vídeos, capas, áudios. Deixe a pasta com acesso pra quem tiver o link.</small></div>
+      <div class="f"><label for="reel">Showreel ou vídeo principal</label><input id="reel" name="reel" type="url" inputmode="url" placeholder="Link do YouTube, Vimeo ou Drive"></div>
+      <div class="links" id="socials"></div>
+      <div class="f" style="margin-top:14px"><span>Fotos e vídeos curtos daqui do aparelho</span>
+        <div class="files" id="drop">
+          <p>Escolha ou arraste fotos (logo, retrato, bastidores) e vídeos curtos. Eles não são enviados daqui: na hora de enviar o briefing, você anexa na conversa.</p>
+          <label class="btn" style="cursor:pointer">Escolher arquivos<input type="file" id="files" accept="image/*,video/*,audio/*" multiple hidden></label>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="s5" data-sec>
+      <h2><i>5</i>Serviços e preços</h2>
+      <p class="d">O que você vende. Pode deixar o preço como "sob consulta".</p>
+      <div class="rep" id="servs"></div>
+      <button type="button" class="add" id="addServ">+ Adicionar serviço</button>
+      <div class="f" style="margin-top:14px"><span>Mostrar preços no site?</span>
+        <div class="chips" data-group="precos" data-single></div>
+      </div>
+    </section>
+
+    <section class="sec" id="s6" data-sec>
+      <h2><i>6</i>Estilo</h2>
+      <p class="d">Como você quer que o portfólio pareça.</p>
+      <div class="f"><span class="req">Clima</span><div class="chips" data-group="clima"></div></div>
+      <div class="f"><span>Cores que você gosta</span>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="color" id="cor1" value="#9333ea" aria-label="Cor principal"><input type="color" id="cor2" value="#ec4899" aria-label="Cor de destaque"><label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="corLivre" style="width:20px;height:20px;min-height:0"> Pode escolher por mim</label></div>
+      </div>
+      <div class="f"><label for="refs">Sites, perfis ou portfólios que você acha bonitos</label><textarea id="refs" name="refs" placeholder="Um link por linha, e se puder, o que você gosta em cada um"></textarea></div>
+      <div class="f"><label for="naoquer">O que você NÃO quer</label><input id="naoquer" name="naoquer" placeholder="Ex.: nada muito colorido, sem fundo branco"></div>
+    </section>
+
+    <section class="sec" id="s7" data-sec>
+      <h2><i>7</i>O que o site precisa ter</h2>
+      <p class="d">Marque o que faz sentido pra você.</p>
+      <div class="chips" data-group="funcoes"></div>
+      <div class="f" style="margin-top:14px"><label for="extra">Alguma outra ideia?</label><textarea id="extra" name="extra" placeholder="Ex.: queria uma página só para os beats, com preço de cada um"></textarea></div>
+    </section>
+
+    <section class="sec" id="s8" data-sec>
+      <h2><i>8</i>Contato, prazo e orçamento</h2>
+      <div class="g2">
+        <div class="f"><label for="zap" class="req">Seu WhatsApp</label><input id="zap" name="tel" type="tel" inputmode="tel" placeholder="(11) 90000-0000"></div>
+        <div class="f"><label for="email">Seu e-mail</label><input id="email" name="email" type="email" inputmode="email"></div>
+      </div>
+      <div class="f"><label for="insta">Contatos que devem aparecer no site</label><input id="insta" name="insta" placeholder="Ex.: WhatsApp, e-mail e @seuperfil"></div>
+      <div class="g2">
+        <div class="f"><span>Domínio (endereço do site)</span><div class="chips" data-group="dominio" data-single></div></div>
+        <div class="f"><label for="prazo">Pra quando você precisa?</label><select id="prazo" name="prazo"><option value="">Escolha</option><option>O quanto antes</option><option>Em até 2 semanas</option><option>Em até 1 mês</option><option>Sem pressa</option></select></div>
+      </div>
+      <div class="f"><span>Quanto pensa em investir?</span><div class="chips" data-group="orcamento" data-single></div></div>
+      <div class="f"><label for="obs">Mais alguma coisa?</label><textarea id="obs" name="obs"></textarea></div>
+    </section>
+
+    <section class="sec final" id="enviar">
+      <h2>Pronto pra enviar</h2>
+      <p class="d" style="color:var(--mute)">Confira o resumo. Ele vai organizado, do jeito que eu preciso pra começar.</p>
+      <p class="err" id="err" hidden></p>
+      <div class="acts">
+        <button type="button" class="btn main" id="sendZap">Enviar pelo WhatsApp</button>
+        <button type="button" class="btn" id="sendMail">Enviar por e-mail</button>
+        <button type="button" class="btn" id="copy">Copiar resumo</button>
+        <button type="button" class="btn" id="dl">Baixar resumo (.txt)</button>
+      </div>
+      <div class="tip" id="fileTip" hidden></div>
+      <pre id="resumo" aria-live="polite"></pre>
+      <p class="saved" style="margin-top:12px">Se o WhatsApp ou o e-mail não abrirem, copie o resumo e mande para (11) 91090-9371 ou gabriel.fug8@gmail.com.</p>
+      <button type="button" class="btn" id="clear" style="margin-top:12px">Apagar respostas e começar de novo</button>
+    </section>
+  </form>
+
+  <aside class="side">
+    <div class="prog">
+      <span class="pc" id="pc">0%</span> <span class="saved" id="savedAt">preenchido</span>
+      <div class="bar"><i id="pbar"></i></div>
+      <ul class="steps" id="steps"></ul>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const OPTS={
+  areas:['Produção musical','Mixagem e master','Beatmaker','Cantor(a) ou músico','DJ','Fotografia','Vídeo e filmmaking','Edição de vídeo','Motion e animação','Cor (color grading)','Design e capas','Outra'],
+  objetivos:['Conseguir clientes','Vender beats ou serviços','Mostrar para gravadoras ou agências','Procurar emprego','Divulgar meus lançamentos','Ter um link único na bio'],
+  precos:['Sim, com "a partir de"','Só "sob consulta"','Não mostrar preços'],
+  clima:['Escuro e cinematográfico','Minimalista e claro','Colorido e vibrante','Urbano e de rua','Retrô ou vintage','Elegante e sofisticado','Divertido'],
+  funcoes:['Player de músicas','Antes e depois da mixagem','Vídeos do YouTube ou Vimeo','Galeria de fotos','Spotify ou SoundCloud','Venda de beats com link de compra','Lista de serviços e preços','Formulário de orçamento','Botão de WhatsApp','Agenda ou disponibilidade','Depoimentos de clientes','Versão em inglês','Kit de imprensa (press kit)'],
+  dominio:['Já tenho domínio','Quero um domínio próprio','Pode ser um endereço grátis'],
+  orcamento:['Até R$ 600','R$ 600 a R$ 1.000','R$ 1.000 a R$ 1.500','Acima de R$ 1.500','Quero uma proposta']
+};
+const chip=(g,single)=>OPTS[g].map((o,i)=>`<label><input type="${single?'radio':'checkbox'}" name="${g}" value="${o.replace(/"/g,'&quot;')}"><span>${o}</span></label>`).join('');
+document.querySelectorAll('[data-group]').forEach(el=>{el.innerHTML=chip(el.dataset.group,el.hasAttribute('data-single'))});
+const SOC=[['instagram','Instagram'],['youtube','YouTube'],['tiktok','TikTok'],['spotify','Spotify'],['soundcloud','SoundCloud'],['vimeo','Vimeo'],['behance','Behance ou outro portfólio'],['beatstars','BeatStars ou loja de beats']];
+$('socials').innerHTML=SOC.map(([k,l])=>`<div class="f" style="margin:0"><label for="soc-${k}">${l}</label><input id="soc-${k}" data-soc="${k}" placeholder="Link ou @"></div>`).join('');
+
+const KEY='briefing-portfolio-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let works=[],servs=[],files=[];
+
+function workItem(w,i){return `<div class="ri" data-i="${i}"><span class="head2">Trabalho ${i+1}</span><button type="button" class="rm" data-rmw="${i}" aria-label="Remover trabalho">×</button>
+  <div class="row"><input data-w="t" value="${esc(w.t||'')}" placeholder="Nome (ex.: clipe Maré Alta)" aria-label="Nome do trabalho"><select data-w="k" aria-label="Tipo">${['Tipo','Música','Videoclipe','Vídeo pra marca','Evento','Curta ou filme','Fotografia','Mixagem','Beat','Outro'].map((o,j)=>`<option${j===0?' value=""':''}${w.k===o?' selected':''}>${o}</option>`).join('')}</select><input data-w="a" value="${esc(w.a||'')}" placeholder="Ano" inputmode="numeric" aria-label="Ano"></div>
+  <div class="row2"><input data-w="l" value="${esc(w.l||'')}" placeholder="Link (YouTube, Spotify, Drive…)" type="url" inputmode="url" aria-label="Link do trabalho"><input data-w="f" value="${esc(w.f||'')}" placeholder="O que você fez (ex.: direção e edição)" aria-label="Sua função"></div>
+  <input data-w="d" value="${esc(w.d||'')}" placeholder="Uma frase sobre o trabalho ou o cliente (opcional)" aria-label="Descrição"></div>`}
+function servItem(s,i){return `<div class="ri" data-i="${i}"><span class="head2">Serviço ${i+1}</span><button type="button" class="rm" data-rms="${i}" aria-label="Remover serviço">×</button>
+  <div class="row2"><input data-s="n" value="${esc(s.n||'')}" placeholder="Serviço (ex.: mixagem e master)" aria-label="Serviço"><input data-s="p" value="${esc(s.p||'')}" placeholder="Preço (ex.: a partir de R$ 400)" aria-label="Preço"></div>
+  <input data-s="d" value="${esc(s.d||'')}" placeholder="O que está incluso (opcional)" aria-label="O que está incluso"></div>`}
+function renderReps(){$('works').innerHTML=works.map(workItem).join('');$('servs').innerHTML=servs.map(servItem).join('')}
+function renderFiles(){
+  $('thumbs').innerHTML=files.map((f,i)=>`<div class="th">${f.url?`<img src="${f.url}" alt="">`:`<div class="ph">${f.type.startsWith('video')?'Vídeo':f.type.startsWith('audio')?'Áudio':'Arquivo'}</div>`}<p>${esc(f.name)} · ${f.size}</p><button type="button" data-rmf="${i}" aria-label="Remover ${esc(f.name)}">×</button></div>`).join('');
+}
+const fsize=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function addFiles(list){[...list].forEach(f=>files.push({name:f.name,type:f.type||'',size:fsize(f.size),url:f.type.startsWith('image/')?URL.createObjectURL(f):''}));renderFiles();update()}
+
+/* ---------- collect / save ---------- */
+function val(id){return $(id).value.trim()}
+function checked(g){return [...document.querySelectorAll(`[name="${g}"]:checked`)].map(i=>i.value)}
+function collect(){
+  const d={};
+  ['nome','cidade','bio','exp','publico','drive','reel','refs','naoquer','extra','zap','email','insta','prazo','obs'].forEach(k=>d[k]=val(k));
+  Object.keys(OPTS).forEach(g=>d[g]=checked(g));
+  d.soc={};SOC.forEach(([k])=>d.soc[k]=val('soc-'+k));
+  d.cor1=$('cor1').value;d.cor2=$('cor2').value;d.corLivre=$('corLivre').checked;
+  d.works=works;d.servs=servs;d.files=files.map(f=>({name:f.name,type:f.type,size:f.size}));
+  return d;
+}
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const d=collect();delete d.files;localStorage.setItem(KEY,JSON.stringify(d));$('savedAt').textContent='preenchido · rascunho salvo'}catch(e){}},400)}
+function load(){
+  let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}
+  if(!d){works=[{},{},{}];servs=[{}];renderReps();return}
+  ['nome','cidade','bio','exp','publico','drive','reel','refs','naoquer','extra','zap','email','insta','prazo','obs'].forEach(k=>{if(typeof d[k]==='string')$(k).value=d[k]});
+  Object.keys(OPTS).forEach(g=>{(d[g]||[]).forEach(v=>{const i=[...document.querySelectorAll(`[name="${g}"]`)].find(x=>x.value===v);if(i)i.checked=true})});
+  SOC.forEach(([k])=>{if(d.soc&&typeof d.soc[k]==='string')$('soc-'+k).value=d.soc[k]});
+  if(/^#[0-9a-f]{6}$/i.test(d.cor1))$('cor1').value=d.cor1;if(/^#[0-9a-f]{6}$/i.test(d.cor2))$('cor2').value=d.cor2;$('corLivre').checked=!!d.corLivre;
+  works=Array.isArray(d.works)&&d.works.length?d.works.map(w=>({t:String(w.t||''),k:String(w.k||''),a:String(w.a||''),l:String(w.l||''),f:String(w.f||''),d:String(w.d||'')})):[{},{},{}];
+  servs=Array.isArray(d.servs)&&d.servs.length?d.servs.map(s=>({n:String(s.n||''),p:String(s.p||''),d:String(s.d||'')})):[{}];
+  renderReps();
+}
+
+/* ---------- progress ---------- */
+const SECS=[['s1','Sobre você',d=>d.nome&&d.areas.length],['s2','Objetivo',d=>d.objetivos.length],['s3','Trabalhos',d=>d.works.filter(w=>w.t||w.l).length>=1],['s4','Links e materiais',d=>d.drive||d.reel||Object.values(d.soc).some(Boolean)||d.files.length],['s5','Serviços e preços',d=>d.servs.some(s=>s.n)],['s6','Estilo',d=>d.clima.length],['s7','Funções do site',d=>d.funcoes.length],['s8','Contato e prazo',d=>d.zap]];
+function update(){
+  const d=collect();let n=0;
+  const html=SECS.map(([id,l,ok])=>{const k=!!ok(d);if(k)n++;$(id).classList.toggle('done',k);return `<li><a href="#${id}" class="${k?'ok':''}"><i></i>${l}</a></li>`}).join('');
+  $('steps').innerHTML=html+`<li><a href="#enviar"><i></i>Enviar</a></li>`;
+  const pc=Math.round(n/SECS.length*100);$('pc').textContent=pc+'%';$('pbar').style.width=pc+'%';
+  $('resumo').textContent=summary(d);
+  $('fileTip').hidden=!files.length;
+  $('fileTip').textContent=files.length?`Depois de enviar, anexe na conversa ${files.length===1?'o arquivo':`os ${files.length} arquivos`} que você escolheu: ${files.map(f=>f.name).join(', ')}.`:'';
+  save();
+}
+
+/* ---------- summary ---------- */
+function summary(d){
+  const L=[],sec=t=>{L.push('',`== ${t} ==`)},line=(k,v)=>{if(v&&(!Array.isArray(v)||v.length))L.push(`${k}: ${Array.isArray(v)?v.join(', '):v}`)};
+  L.push('BRIEFING DE PORTFÓLIO · F.U.G');
+  sec('1. Sobre');line('Nome',d.nome);line('Cidade',d.cidade);line('Áreas',d.areas);line('Experiência',d.exp);line('Bio',d.bio);
+  sec('2. Objetivo');line('Objetivos',d.objetivos);line('Público',d.publico);
+  sec('3. Trabalhos');const ws=d.works.filter(w=>w.t||w.l);if(!ws.length)L.push('(nenhum ainda)');ws.forEach((w,i)=>{L.push(`${i+1}. ${w.t||'(sem nome)'}${w.k?` · ${w.k}`:''}${w.a?` · ${w.a}`:''}`);if(w.f)L.push(`   Função: ${w.f}`);if(w.l)L.push(`   Link: ${w.l}`);if(w.d)L.push(`   Sobre: ${w.d}`)});
+  sec('4. Links e materiais');line('Pasta de materiais',d.drive);line('Showreel',d.reel);SOC.forEach(([k,l])=>line(l,d.soc[k]));if(d.files.length)L.push(`Arquivos que vou anexar: ${d.files.map(f=>`${f.name} (${f.size})`).join('; ')}`);
+  sec('5. Serviços');const ss=d.servs.filter(s=>s.n);if(!ss.length)L.push('(nenhum ainda)');ss.forEach(s=>L.push(`- ${s.n}${s.p?` · ${s.p}`:''}${s.d?` · ${s.d}`:''}`));line('Mostrar preços',d.precos);
+  sec('6. Estilo');line('Clima',d.clima);L.push(d.corLivre?'Cores: pode escolher':`Cores: ${d.cor1} e ${d.cor2}`);line('Referências',d.refs);line('Não quero',d.naoquer);
+  sec('7. Funções do site');line('Quero',d.funcoes);line('Ideias',d.extra);
+  sec('8. Contato e prazo');line('WhatsApp',d.zap);line('E-mail',d.email);line('Contatos no site',d.insta);line('Domínio',d.dominio);line('Prazo',d.prazo);line('Investimento',d.orcamento);line('Observações',d.obs);
+  return L.join('\n');
+}
+function validate(){
+  const d=collect(),miss=[];
+  if(!d.nome)miss.push(['nome','seu nome']);if(!d.areas.length)miss.push(['s1','sua área']);if(!d.objetivos.length)miss.push(['s2','o objetivo']);if(!d.clima.length)miss.push(['s6','o clima do site']);if(!d.zap)miss.push(['zap','seu WhatsApp']);
+  if(!d.drive&&!d.reel&&!Object.values(d.soc).some(Boolean)&&!d.works.some(w=>w.l))miss.push(['drive','pelo menos um link dos seus trabalhos']);
+  if(miss.length){$('err').textContent='Falta preencher: '+miss.map(m=>m[1]).join(', ')+'.';$('err').hidden=false;const el=$(miss[0][0]);el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(el.focus&&el.tagName!=='SECTION')el.focus({preventScroll:true});return null}
+  $('err').hidden=true;return summary(d);
+}
+function openLink(href){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3000)}
+
+/* ---------- events ---------- */
+load();update();
+$('bf').addEventListener('input',e=>{const t=e.target;const ri=t.closest('.ri');
+  if(ri&&t.dataset.w){works[+ri.dataset.i][t.dataset.w]=t.value}else if(ri&&t.dataset.s){servs[+ri.dataset.i][t.dataset.s]=t.value}update()});
+$('bf').addEventListener('change',update);
+$('bf').addEventListener('submit',e=>e.preventDefault());
+$('addWork').onclick=()=>{works.push({});renderReps();update();$('works').lastElementChild.querySelector('input').focus()};
+$('addServ').onclick=()=>{servs.push({});renderReps();update();$('servs').lastElementChild.querySelector('input').focus()};
+$('bf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rmw!=null){works.splice(+b.dataset.rmw,1);if(!works.length)works.push({});renderReps();update()}
+  else if(b.dataset.rms!=null){servs.splice(+b.dataset.rms,1);if(!servs.length)servs.push({});renderReps();update()}
+  else if(b.dataset.rmf!=null){const f=files.splice(+b.dataset.rmf,1)[0];if(f&&f.url)URL.revokeObjectURL(f.url);renderFiles();update()}});
+$('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const drop=$('drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+$('sendZap').onclick=()=>{const s=validate();if(!s)return;openLink('https://wa.me/5511910909371?text='+encodeURIComponent(s))};
+$('sendMail').onclick=()=>{const s=validate();if(!s)return;const n=val('nome');openLink('mailto:gabriel.fug8@gmail.com?subject='+encodeURIComponent('Briefing de portfólio · '+n)+'&body='+encodeURIComponent(s))};
+$('copy').onclick=async()=>{const s=validate();if(!s)return;try{await navigator.clipboard.writeText(s);toast('Resumo copiado')}catch(e){toast('Não deu pra copiar. Selecione o texto do resumo.')}};
+$('dl').onclick=()=>{const s=validate();if(!s)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download=`briefing-${(val('nome')||'portfolio').toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')}.txt`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('clear').onclick=()=>{if(!window.confirm('Apagar todas as respostas?'))return;try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+}
+</script>
+</body>
+</html>
