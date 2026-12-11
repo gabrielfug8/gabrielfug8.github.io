@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F.U.G Portfólio</title>
+<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra os projetos F.U.G (organizador de coleções e radar de preços) e Fichário da Facul (agenda e caderno de estudos), os serviços oferecidos, como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a freelancer's shop window, confident and friendly, in the F.U.G brand
+   IDEA a launch shelf: real apps shown as open browser windows, like products on display
+   PICTURE two overlapping browser windows with the real screens of F.U.G and Fichário
+   COLOUR F.U.G night #0c0816, brand purple #9333ea, pink #ec4899, light lilac ink
+   TYPE Inter 900 display + Inter text (the brand's own face)
+   LAYOUT laptop: title band across the top, windows full width beneath; phone: title, windows, button */
+:root{color-scheme:dark;--bg:#0c0816;--bg2:#140e22;--card:#1b1430;--line:#2e2449;--ink:#f4efff;--mute:#b7accf;--pu:#9333ea;--pk:#ec4899;--pul:#c084fc}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,64px);font-weight:900}
+h2{font-size:clamp(30px,4vw,44px);font-weight:900}
+h3{font-size:22px;font-weight:800}
+p{margin:0}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:16px;font-family:inherit;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:var(--pul);transform:translateY(-1px)}
+.btn:focus-visible{outline:2px solid var(--pk);outline-offset:3px}
+.btn.main{background:var(--pk);border-color:var(--pk);color:#1a0612}
+.btn.main:hover{background:#f472b6}
+.btn svg{width:20px;height:20px;flex:none}
+nav.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.12em;text-decoration:none;font-size:18px}
+.logo svg{width:38px;height:38px}
+nav.top .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.top .links a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}
+nav.top .links a:hover{color:var(--ink);background:var(--card)}
+.hero{background:var(--pu);color:#fff;position:relative;overflow:hidden;padding-bottom:0}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:var(--bg)}
+.hero .wrap{position:relative;z-index:1}
+.hero .head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 48px;align-items:end}
+.hero h1 span{display:block;font-size:.5em;font-weight:700;letter-spacing:-.01em;margin-top:14px;opacity:.92}
+.hero .pitch{font-size:18px;max-width:46ch}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.hero .cta .btn:not(.main){background:rgb(255 255 255 / .12);border-color:rgb(255 255 255 / .35);color:#fff}
+.stage{position:relative;margin-top:clamp(36px,5vw,64px);height:clamp(260px,38vw,500px)}
+.win{position:absolute;border-radius:14px;overflow:hidden;background:#fff;border:1px solid rgb(255 255 255 / .25);box-shadow:0 30px 60px -20px rgb(0 0 0 / .65)}
+.win .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#231a38}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#4a3d66}
+.win .bar i:first-child{background:var(--pk)}
+.win .bar b{margin-left:10px;font:500 12px Inter,sans-serif;color:#b7accf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.w1{left:0;top:0;width:62%;z-index:2}
+.w2{right:0;top:12%;width:50%;z-index:1}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:16px 40px;flex-wrap:wrap;margin-bottom:36px}
+.sec-head p{max-width:52ch}
+.proj{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:36px;border-top:1px solid var(--line)}
+.proj:nth-of-type(even) .shot{order:2}
+.shot{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.shot img.nat{aspect-ratio:auto}
+.proj .kind{display:inline-block;font-size:14px;font-weight:700;color:var(--pk);margin-bottom:10px}
+.proj h3{font-size:clamp(26px,3vw,34px);font-weight:900;margin-bottom:12px}
+.proj .prob{color:var(--mute);margin-bottom:18px}
+.proj ul{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:8px}
+.proj li{padding-left:26px;position:relative}
+.proj li::before{content:"";position:absolute;left:2px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--pu);box-shadow:4px 4px 0 var(--pk)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tags span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.serv{background:var(--bg2)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.card svg{width:44px;height:44px;margin-bottom:6px}
+.card .for{font-size:14px;color:var(--pul);font-weight:600;margin-top:auto;padding-top:8px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;position:relative;margin:0;padding:0;list-style:none}
+.steps::before{content:"";position:absolute;left:12px;right:12px;top:12px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--pu),var(--pk))}
+.steps li{position:relative;padding-top:44px}
+.steps li::before{content:"";position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--bg);border:4px solid var(--pk)}
+.steps li:first-child::before{border-color:var(--pu)}
+.steps h3{font-size:19px;margin-bottom:8px}
+.contact{background:var(--pk);color:#1a0612}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+.contact h2{font-size:clamp(34px,5vw,56px)}
+.contact .lead{font-size:18px;margin-top:14px;max-width:40ch}
+.ways{display:grid;gap:12px}
+.way{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:16px 18px;flex-wrap:wrap}
+.way svg{width:30px;height:30px;flex:none;color:var(--pu)}
+.way .t{flex:1 1 180px}
+.way small{display:block;font-size:13px;color:#6b4a5c;font-weight:600}
+.way strong{font-size:18px;overflow-wrap:anywhere}
+.way .btn{min-height:44px;padding:8px 16px;font-size:15px}
+.way .btn.dark{background:#1a0612;color:#fff;border-color:#1a0612}
+.way .btn.lite{background:#fff;color:#1a0612;border-color:#e3c4d4}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}.steps::before{display:none}}
+@media(max-width:760px){.hero .head,.proj,.contact .wrap{grid-template-columns:minmax(0,1fr)}.proj:nth-of-type(even) .shot{order:0}nav.top .links a{padding:6px 8px;font-size:14px}}
+@media(max-width:600px){nav.top .links{display:none}.stage{height:auto;display:grid;gap:14px}.win{position:relative;width:100%;top:0}.w2{display:none}.steps{grid-template-columns:minmax(0,1fr)}.hero::after{height:22%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.toast{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9333ea"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+    <clipPath id="fc"><rect x="0" y="31" width="64" height="33"/></clipPath>
+    <symbol id="mark" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="16" fill="#0c0816" stroke="#2e2449"/><path d="M19 12C22 13 23 15 23 19V47C23 50 21.5 51.5 18.5 52.5H32.5C30 51.5 29.5 50 29.5 47V36H39C41 36 42.5 36.8 43.5 38.6V28.6C42.5 30.4 41 31 39 31H29.5V19H40.5C43.5 19 45.5 20.5 47 23.5L48 12H19Z" fill="url(#g)" stroke="#0c0816" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/><g clip-path="url(#fc)" fill="none"><ellipse cx="32" cy="34" rx="24" ry="7.8" transform="rotate(-20 32 34)" stroke="#0c0816" stroke-width="7"/><ellipse cx="32" cy="34" rx="24" ry="7.8" transform="rotate(-20 32 34)" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/></g></symbol>
+  </defs>
+</svg>
+
+<nav class="top" aria-label="Principal">
+  <div class="wrap">
+    <a class="logo" href="#topo"><svg aria-hidden="true"><use href="#mark"/></svg>F.U.G</a>
+    <div class="links">
+      <a href="#projetos">Projetos</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#contato">Contato</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero band" id="topo">
+  <div class="wrap">
+    <div class="head">
+      <h1>Sites, apps e ferramentas que resolvem o seu problema.<span>Gabriel Henrique Souza Lima · F.U.G</span></h1>
+      <div>
+        <p class="pitch">Faço páginas para o seu negócio e ferramentas sob medida que funcionam no celular e no computador. Do jeito que você usa no dia a dia, sem complicação.</p>
+        <div class="cta">
+          <a class="btn main" href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Pedir orçamento</a>
+          <a class="btn" href="#projetos">Ver projetos</a>
+        </div>
+      </div>
+    </div>
+    <div class="stage" aria-label="Prints dos projetos">
+      <div class="win w1"><div class="bar"><i></i><i></i><i></i><b>F.U.G · organizador de cultura</b></div><img src="fug-app.jpg" alt="Tela inicial do app F.U.G, com os primeiros passos e a estante"></div>
+      <div class="win w2"><div class="bar"><i></i><i></i><i></i><b>Fichário da Facul</b></div><img src="fichario.jpg" alt="Tela inicial do Fichário da Facul, com post-its coloridos"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="projetos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Projetos no ar</h2>
+      <p class="mute">Ferramentas que eu criei para problemas reais e uso no dia a dia. Pode abrir e testar.</p>
+    </div>
+
+    <article class="proj">
+      <div class="shot"><img src="fug.jpg" alt="Tela de entrada do F.U.G, com criação de conta"></div>
+      <div>
+        <span class="kind">App web instalável</span>
+        <h3>F.U.G, organizador de cultura</h3>
+        <p class="prob">Livros, mangás, HQs, filmes, séries e jogos espalhados em lista, planilha e memória. Faltava um lugar só para ver o que tenho, o que falta e onde está mais barato.</p>
+        <ul>
+          <li>Cadastro rápido pelo ISBN ou lendo o código de barras, com capa e resumo automáticos</li>
+          <li>Radar de preços que encontra a melhor oferta de cada volume</li>
+          <li>Importa a lista do MyAnimeList e de outros apps</li>
+          <li>Conta na nuvem para usar no celular e no PC, com backup automático</li>
+          <li>Instala como app na tela inicial do celular</li>
+        </ul>
+        <div class="tags"><span>HTML, CSS e JavaScript</span><span>PWA</span><span>Cloudflare Workers</span><span>APIs externas</span></div>
+        <div class="acts"><a class="btn main" href="https://fug-org-def.fug-org.workers.dev/" target="_blank" rel="noopener">Abrir o app</a></div>
+      </div>
+    </article>
+
+    <article class="proj">
+      <div class="shot"><img class="nat" src="fichario-topo.jpg" alt="Fichário da Facul com post-its e o resumo do semestre"></div>
+      <div>
+        <span class="kind">Ferramenta de estudo</span>
+        <h3>Fichário da Facul</h3>
+        <p class="prob">Horários, faltas, notas e anotações da faculdade em cinco lugares diferentes. Criei um fichário digital onde tudo se monta a partir das matérias do semestre.</p>
+        <ul>
+          <li>Agenda e calendário montados a partir dos horários de cada matéria</li>
+          <li>Controle de faltas e cálculo de médias por matéria</li>
+          <li>Anotações com post-its e imagens, resumos e flashcards</li>
+          <li>Exporta relatórios e anotações em PDF</li>
+          <li>Funciona offline e se adapta ao celular e ao notebook</li>
+        </ul>
+        <div class="tags"><span>HTML, CSS e JavaScript</span><span>Offline</span><span>Responsivo</span></div>
+        <div class="acts"><a class="btn main" href="https://claude.ai/artifact/UtFzH6DvWgfm9DJx5ELM9W" target="_blank" rel="noopener">Abrir o fichário</a></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band serv" id="servicos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>O que eu faço para você</h2>
+      <p class="mute">Do site de apresentação à ferramenta que organiza o seu trabalho.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="7" width="38" height="28" rx="5" fill="#9333ea"/><rect x="3" y="7" width="38" height="7" rx="3" fill="#c084fc"/><rect x="9" y="19" width="16" height="4" rx="2" fill="#fff"/><rect x="9" y="26" width="10" height="4" rx="2" fill="#ec4899"/><rect x="15" y="37" width="14" height="3" rx="1.5" fill="#2e2449"/></svg>
+        <h3>Site para o seu negócio</h3>
+        <p class="mute">Página bonita e rápida com seus serviços, fotos, horários, mapa e botão de WhatsApp. Aparece bem no celular, que é onde o seu cliente está.</p>
+        <p class="for">Para lojas, salões, restaurantes e profissionais autônomos</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="12" y="3" width="20" height="38" rx="5" fill="#9333ea"/><rect x="15" y="9" width="14" height="6" rx="2" fill="#fff"/><rect x="15" y="18" width="14" height="6" rx="2" fill="#ec4899"/><rect x="15" y="27" width="9" height="6" rx="2" fill="#c084fc"/><circle cx="22" cy="37" r="1.6" fill="#fff"/></svg>
+        <h3>App ou ferramenta sob medida</h3>
+        <p class="mute">Agenda, controle de pedidos, catálogo, cadastro de clientes, calculadora de orçamento. Um app que instala no celular e faz exatamente o que você precisa.</p>
+        <p class="for">Para quem ainda organiza tudo no caderno ou na planilha</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="6" width="36" height="32" rx="5" fill="#9333ea"/><rect x="9" y="24" width="5" height="9" rx="1.5" fill="#fff"/><rect x="17" y="17" width="5" height="16" rx="1.5" fill="#c084fc"/><rect x="25" y="12" width="5" height="21" rx="1.5" fill="#ec4899"/><rect x="33" y="20" width="3" height="13" rx="1.5" fill="#fff"/></svg>
+        <h3>Painéis e organizadores</h3>
+        <p class="mute">Telas que juntam seus números, estoque, coleção ou estudos num lugar só, com busca, filtros, gráficos e backup.</p>
+        <p class="for">Para pequenos negócios, criadores e estudantes</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="como-funciona">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Como funciona</h2>
+      <p class="mute">Orçamento sem compromisso. Você acompanha cada etapa.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Conversa</h3><p class="mute">Você me conta pelo WhatsApp ou por e-mail o que precisa e como trabalha hoje.</p></li>
+      <li><h3>Proposta</h3><p class="mute">Eu mando o que vou fazer, o prazo e o valor, tudo por escrito.</p></li>
+      <li><h3>Primeira versão</h3><p class="mute">Você recebe um link para testar no celular e pede os ajustes.</p></li>
+      <li><h3>No ar</h3><p class="mute">Publico no seu endereço e explico como usar. Depois disso, sigo dando suporte.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band contact" id="contato">
+  <div class="wrap">
+    <div>
+      <h2>Bora tirar sua ideia do papel?</h2>
+      <p class="lead">Me chama e conta o que você precisa. Eu respondo rápido com uma proposta.</p>
+    </div>
+    <div class="ways">
+      <div class="way">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.2-.7-2.7-1.1-4.4-3.9-4.5-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.3-.3.6-.3.7-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2Z"/></svg>
+        <div class="t"><small>WhatsApp e celular</small><strong>(11) 91090-9371</strong></div>
+        <a class="btn dark" href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">Chamar</a>
+        <button class="btn lite" type="button" data-copy="11910909371">Copiar</button>
+      </div>
+      <div class="way">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+        <div class="t"><small>E-mail</small><strong>gabriel.fug8@gmail.com</strong></div>
+        <a class="btn dark" href="mailto:gabriel.fug8@gmail.com?subject=Or%C3%A7amento">Escrever</a>
+        <button class="btn lite" type="button" data-copy="gabriel.fug8@gmail.com">Copiar</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 F.U.G · Gabriel Henrique Souza Lima</span>
+    <a href="#topo">Voltar ao topo</a>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  const toast = document.getElementById('toast');
+  let tid;
+  const show = msg => { toast.textContent = msg; toast.classList.add('on'); clearTimeout(tid); tid = setTimeout(() => toast.classList.remove('on'), 2200); };
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); show('Copiado: ' + b.dataset.copy); }
+    catch (e) { show('Não deu para copiar. Selecione o texto ao lado.'); }
+  }));
+}
+</script>
+</body>
+</html>
