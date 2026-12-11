@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordem de serviço · Clima Bom</title>
+<meta name="claude:search" content="Modelo de ordem de serviço e checklist no celular para oficina, assistência técnica, instalação ou limpeza. O técnico abre a OS, marca as etapas, anota avarias, tira fotos, colhe a assinatura do cliente e gera o comprovante para imprimir ou mandar no WhatsApp. Exemplo fictício da Clima Bom ar-condicionado, em branco, azul-marinho e ciano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a technician on site, phone in one hand: big targets, short words
+   IDEA the clipboard checklist: tick, note, sign, hand over the copy
+   PICTURE the job sheet with its progress ring and the tick list filling up, ending in a signed receipt
+   COLOUR white #fff on #eef4f7, navy #0b2545 ink, cyan #0891b2 for actions and ticks, amber for damage notes
+   TYPE Sora 700 for titles and numbers + Inter for text
+   LAYOUT phone-first single column; on laptop the job list sits left and the open job right */
+:root{color-scheme:light;--bg:#eef4f7;--card:#fff;--ink:#0b2545;--mute:#5a6b7d;--line:#d9e3ea;--cy:#0891b2;--cys:#e0f4f8;--am:#b45309;--ams:#fef3c7;--ok:#15803d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:Sora,sans-serif;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.demo{background:var(--ink);color:#cfe0ee;font-size:14px;padding:8px max(4vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.demo a{color:#fff;font-weight:800}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px max(4vw,16px)}
+header .in{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-family:Sora;font-size:20px;display:block;line-height:1.1}
+.brand small{color:var(--mute);font-size:13px}
+.tech{font-size:14px;color:var(--mute)}
+.tech b{color:var(--ink)}
+.main{max-width:1180px;margin:auto;padding:18px max(4vw,16px) 50px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+.list h2{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.jobs{display:grid;gap:8px}
+.job{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+.job[aria-current=true]{border-color:var(--cy);box-shadow:inset 0 0 0 1px var(--cy)}
+.job .hr{font-family:Sora;font-weight:700;font-size:17px}
+.job b{display:block}
+.job span{color:var(--mute);font-size:14px}
+.pill{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pill.aberta{background:#e2e8f0;color:#334155}.pill.andamento{background:var(--cys);color:#0e7490}.pill.concluida{background:#dcfce7;color:var(--ok)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.cy{background:var(--cy);border-color:var(--cy);color:#fff}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.sheet{display:grid;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box h3{font-size:17px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.head{display:flex;gap:16px;align-items:center}
+.ring{width:72px;height:72px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:Sora;font-size:18px}
+.head h2{font-size:22px}
+.head p{color:var(--mute);font-size:15px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:14px;font-size:15px}
+.kv span{display:block;color:var(--mute);font-size:13px}
+.kv a{color:var(--cy);font-weight:600}
+.checks{display:grid;gap:6px}
+.ck{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;user-select:none}
+.ck input{width:26px;height:26px;accent-color:var(--cy);flex:none;margin:0}
+.ck.on{background:var(--cys);border-color:#a5dbe6}
+.ck.on span{color:var(--mute);text-decoration:line-through}
+.ck small{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
+textarea,input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;font-size:16px;width:100%;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.dmg{background:var(--ams);border:1px solid #fcd34d;border-radius:12px;padding:10px 12px;font-size:15px;color:#78350f;margin-bottom:8px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.ph{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;background:#dde7ee}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:4px;bottom:4px;background:rgb(11 37 69 / .8);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.ph button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:8px;border:0;background:rgb(0 0 0 / .6);color:#fff}
+.addph{display:flex;gap:8px;flex-wrap:wrap}
+.sig{border:2px dashed var(--line);border-radius:12px;background:#fbfdfe;touch-action:none;width:100%;height:160px;display:block}
+.sig.done{border-style:solid;border-color:#a5dbe6}
+.parts{display:grid;gap:6px}
+.part{display:grid;grid-template-columns:minmax(0,1fr) 64px 100px 36px;gap:6px}
+.part button{border:0;background:none;color:var(--mute);font-size:20px;border-radius:8px}
+.tot{display:flex;justify-content:space-between;font-family:Sora;font-weight:700;font-size:20px;margin-top:10px;border-top:2px solid var(--ink);padding-top:8px}
+.finish{display:flex;gap:8px;flex-wrap:wrap}
+.need{color:var(--am);font-size:14px;font-weight:600;margin-top:8px}
+/* receipt */
+.receipt{background:#fff;border:1px solid var(--line);border-radius:6px;padding:24px;font-size:14px}
+.receipt h2{font-size:20px}
+.receipt .rh{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--cy);padding-bottom:10px;margin-bottom:12px}
+.receipt table{width:100%;border-collapse:collapse;margin-top:6px}
+.receipt td{padding:5px 0;border-bottom:1px solid #eef2f5;vertical-align:top}
+.receipt td.r{text-align:right;white-space:nowrap;padding-left:10px}
+.receipt img.s{max-width:240px;height:auto;display:block;border-bottom:1px solid var(--ink);margin-top:8px}
+.receipt h4{margin:14px 0 4px;font-family:Sora;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+dialog{border:0;border-radius:18px;padding:22px;max-width:460px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgb(11 37 69 / .5)}
+.f{display:grid;gap:5px;margin-bottom:12px}
+.f label{font-weight:600;font-size:14px}
+.f input,.f select{border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:46px;font-size:16px;width:100%}
+.cta{background:var(--ink);color:#fff;padding:26px max(4vw,16px)}
+.cta>div{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{font-size:24px}
+.cta a{background:var(--cy);color:#fff;border-radius:12px;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;font-weight:800;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;z-index:40;display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:0;color:#67e8f9;font-weight:800}
+.back{display:none}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.main.open .list{display:none}.main:not(.open) .sheet{display:none}.back{display:inline-flex}}
+@media(max-width:480px){.kv{grid-template-columns:minmax(0,1fr)}.part{grid-template-columns:minmax(0,1fr) 54px 84px 32px}.receipt{padding:16px}}
+@media print{body>*:not(.main){display:none!important}body{background:#fff}.main{display:block;padding:0}.list,.sheet>*:not(#rcWrap){display:none!important}#rcWrap{display:block!important}.receipt{border:0}#rcWrap .finish{display:none!important}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Modelo de demonstração · empresa, clientes e serviços fictícios</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
+<header><div class="in">
+  <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b2545"/><path d="M20 8v24M9.6 14l20.8 12M9.6 26l20.8-12" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/></svg><div><b id="bName"></b><small id="bSub"></small></div></div>
+  <span class="tech">Técnico: <b id="tName"></b></span>
+</div></header>
+
+<div class="main" id="main">
+  <section class="list">
+    <h2>Serviços de hoje <button class="btn sm cy" id="newOs">+ Nova OS</button></h2>
+    <div class="jobs" id="jobs"></div>
+    <button class="btn sm" id="reset" style="margin-top:12px">Voltar ao exemplo</button>
+  </section>
+  <section class="sheet" id="sheet"></section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form method="dialog" id="fm">
+    <h2 id="dlgT" style="font-size:22px;margin-bottom:14px">Nova ordem de serviço</h2>
+    <div class="f"><label for="nCli">Cliente</label><input id="nCli" required></div>
+    <div class="f"><label for="nTel">WhatsApp</label><input id="nTel" type="tel" inputmode="tel"></div>
+    <div class="f"><label for="nEnd">Endereço</label><input id="nEnd"></div>
+    <div class="f"><label for="nSvc">Serviço</label><select id="nSvc"></select></div>
+    <div class="f"><label for="nEq">Equipamento</label><input id="nEq" placeholder="Ex.: split 12.000 BTUs, marca, modelo"></div>
+    <div class="f"><label for="nHr">Horário</label><input id="nHr" type="time"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn cy" value="ok">Abrir OS</button></div>
+  </form>
+</dialog>
+<input type="file" id="pick" accept="image/*" capture="environment" hidden>
+
+<section class="cta"><div><div><h2>Quer uma OS assim pra sua equipe?</h2><p style="margin-top:4px;opacity:.85">Oficina, assistência técnica, instalação ou limpeza, com o seu checklist e a sua marca no comprovante.</p></div><a href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20uma%20ordem%20de%20servi%C3%A7o%20no%20celular%20pra%20minha%20equipe." target="_blank" rel="noopener">Quero um desse</a></div></section>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastU" hidden>Desfazer</button></div>
+
+<script>
+/* ======= CONFIGURAÇÃO: troque aqui para cada cliente ======= */
+const CONFIG={
+  empresa:'Clima Bom',
+  sub:'Instalação e manutenção de ar-condicionado',
+  contato:'(11) 90000-0000 · CNPJ 00.000.000/0001-00',
+  tecnico:'Rogério',
+  garantia:'Garantia de 90 dias no serviço executado.',
+  servicos:{
+    limpeza:{nome:'Limpeza completa',preco:180,etapas:['Conferir funcionamento antes do serviço','Proteger parede e piso','Retirar e lavar filtros','Higienizar evaporadora com bactericida','Lavar serpentina e bandeja','Desobstruir dreno','Limpar condensadora','Medir temperatura de saída','Testar funcionamento com o cliente']},
+    instalacao:{nome:'Instalação de split',preco:450,etapas:['Conferir local e altura com o cliente','Fixar suporte da condensadora','Furar parede e passar tubulação','Fixar evaporadora','Fazer flanges e conexões','Vácuo na tubulação','Teste de vazamento','Ligar elétrica no disjuntor indicado','Testar e explicar o controle ao cliente']},
+    manutencao:{nome:'Visita técnica / conserto',preco:120,etapas:['Ouvir o problema relatado','Testar funcionamento','Medir pressão do gás','Verificar placa e sensores','Verificar capacitor e ventiladores','Registrar diagnóstico','Executar conserto aprovado','Testar com o cliente']}
+  },
+  pagamentos:['Pix','Dinheiro','Cartão','Faturar para empresa']
+};
+/* =========================================================== */
+{
+const $=id=>document.getElementById(id);
+const KEY='os-demo-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:0};
+$('bName').textContent=CONFIG.empresa;$('bSub').textContent=CONFIG.sub;$('tName').textContent=CONFIG.tecnico;
+$('nSvc').innerHTML=Object.entries(CONFIG.servicos).map(([k,s])=>`<option value="${k}">${esc(s.nome)}</option>`).join('');
+
+function demo(){const mk=(n,cli,tel,end,svc,eq,hr,done,obs,dmg,pecas)=>({n,cli,tel,end,svc,eq,hr,ck:CONFIG.servicos[svc].etapas.map((_,i)=>i<done),obs:obs||'',dmg:dmg||'',fotos:[],sig:null,pecas:pecas||[],pag:CONFIG.pagamentos[0],fim:null,ini:done?'08:10':null});
+  return {seq:1046,list:[
+    mk(1043,'Patrícia Moura','(11) 90000-0011','Rua das Palmeiras, 210 · ap. 52','limpeza','Split 9.000 BTUs · quarto',  '08:00',9,'Filtro muito sujo, recomendado limpar a cada 6 meses.','',[]),
+    mk(1044,'Escritório Nova Era','(11) 90000-0012','Av. Central, 1500 · sala 803','manutencao','Split 18.000 BTUs · sala de reunião','10:30',4,'Capacitor estufado.','Carenagem com trinca antiga na lateral direita (já existia).',[['Capacitor 35µF',1,65]]),
+    mk(1045,'Marcos Teixeira','(11) 90000-0013','Rua Ipê Roxo, 77','instalacao','Split 12.000 BTUs · sala','14:00',0,'','',[['Tubulação extra (m)',2,55],['Suporte de condensadora',1,90]]),
+    mk(1046,'Lanchonete do Zé','(11) 90000-0014','Rua do Comércio, 9','limpeza','Split 24.000 BTUs · salão','16:30',0,'','',[])]};}
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!Array.isArray(S.list))S=demo();
+S.list[0].sig=S.list[0].sig||'demo';if(!S.list[0].fim&&S.list[0].ck.every(Boolean))S.list[0].fim='09:05';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Memória do navegador cheia: tire algumas fotos.')}};
+let cur=S.list[1].n;
+const job=()=>S.list.find(j=>j.n===cur);
+const status=j=>j.fim?'concluida':j.ck.some(Boolean)?'andamento':'aberta';
+const STL={aberta:'Aberta',andamento:'Em andamento',concluida:'Concluída'};
+const total=j=>CONFIG.servicos[j.svc].preco+j.pecas.reduce((s,p)=>s+num(p[1])*num(p[2]),0);
+
+function renderList(){
+  $('jobs').innerHTML=[...S.list].sort((a,b)=>a.hr.localeCompare(b.hr)).map(j=>`<button class="job" data-n="${j.n}" aria-current="${j.n===cur}"><span class="hr">${esc(j.hr)}</span><div><b>${esc(j.cli)}</b><span>${esc(CONFIG.servicos[j.svc].nome)} · OS ${j.n}</span></div><span class="pill ${status(j)}">${STL[status(j)]}</span></button>`).join('');
+}
+function ring(p){const r=30,c=2*Math.PI*r;return `<div class="ring" role="img" aria-label="${Math.round(p*100)}% concluído"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="${r}" fill="none" stroke="#e2ecf1" stroke-width="8"/><circle cx="36" cy="36" r="${r}" fill="none" stroke="${p===1?'#15803d':'#0891b2'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg><b>${Math.round(p*100)}%</b></div>`}
+function renderSheet(){
+  const j=job();if(!j){$('sheet').innerHTML='';return}
+  const s=CONFIG.servicos[j.svc],done=j.ck.filter(Boolean).length,p=done/j.ck.length,tel=j.tel.replace(/\D/g,'');
+  if(j.fim){renderReceipt(j);return}
+  $('sheet').innerHTML=`<button class="btn sm back" id="back">‹ Serviços de hoje</button>
+  <div class="box"><div class="head">${ring(p)}<div><p>OS ${j.n} · ${esc(j.hr)}</p><h2>${esc(s.nome)}</h2><p>${done} de ${j.ck.length} etapas</p></div></div>
+    <div class="kv"><div><span>Cliente</span>${esc(j.cli)}</div><div><span>Contato</span>${tel?`<a href="https://wa.me/55${tel}" target="_blank" rel="noopener">${esc(j.tel)}</a>`:'—'}</div><div><span>Endereço</span>${j.end?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.end)}" target="_blank" rel="noopener">${esc(j.end)}</a>`:'—'}</div><div><span>Equipamento</span>${esc(j.eq||'—')}</div></div></div>
+  <div class="box"><h3>Checklist <button class="btn sm" id="allCk">${done===j.ck.length?'Desmarcar tudo':'Marcar tudo'}</button></h3><div class="checks">${s.etapas.map((e,i)=>`<label class="ck ${j.ck[i]?'on':''}"><input type="checkbox" data-ck="${i}" ${j.ck[i]?'checked':''}><span>${esc(e)}</span></label>`).join('')}</div></div>
+  <div class="box"><h3>Avarias e observações</h3>
+    <div class="f"><label for="dmg">Avaria já existente (protege você de reclamação)</label><input type="text" id="dmg" value="${esc(j.dmg)}" placeholder="Ex.: carenagem riscada na lateral"></div>
+    <div class="f" style="margin:0"><label for="obs">Observações do serviço</label><textarea id="obs" placeholder="O que foi encontrado e o que foi feito">${esc(j.obs)}</textarea></div>
+    <div class="addph" style="margin-top:12px"><button class="btn sm" data-photo="Antes">+ Foto de antes</button><button class="btn sm" data-photo="Depois">+ Foto de depois</button><button class="btn sm" data-photo="Avaria">+ Foto de avaria</button></div>
+    <div class="photos">${j.fotos.map((f,i)=>`<div class="ph"><img src="${f.src}" alt="Foto ${esc(f.tag)} ${i+1}"><span>${esc(f.tag)}</span><button data-rmph="${i}" aria-label="Apagar foto ${i+1}">×</button></div>`).join('')}</div></div>
+  <div class="box"><h3>Peças e valores</h3>
+    <div class="parts" id="parts">${j.pecas.map((pc,i)=>`<div class="part"><input type="text" data-pc="${i}" data-f="0" value="${esc(pc[0])}" aria-label="Peça ${i+1}" placeholder="Peça"><input type="number" data-pc="${i}" data-f="1" value="${pc[1]}" min="0" step="1" inputmode="decimal" aria-label="Quantidade"><input type="number" data-pc="${i}" data-f="2" value="${pc[2]}" min="0" step="0.01" inputmode="decimal" aria-label="Valor unitário"><button data-rmpc="${i}" aria-label="Remover peça">×</button></div>`).join('')}</div>
+    <button class="btn sm" id="addPc" style="margin-top:8px">+ Peça</button>
+    <div class="kv" style="margin-top:12px"><div><span>Serviço</span>${brl(s.preco)}</div><div><label for="pag" style="display:block;color:var(--mute);font-size:13px">Pagamento</label><select id="pag">${CONFIG.pagamentos.map(x=>`<option${x===j.pag?' selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <div class="tot"><span>Total</span><span id="tot">${brl(total(j))}</span></div></div>
+  <div class="box"><h3>Assinatura do cliente <button class="btn sm" id="sigClear">Limpar</button></h3><canvas class="sig ${j.sig?'done':''}" id="sig" aria-label="Área para o cliente assinar com o dedo"></canvas><p class="need" style="color:var(--mute);font-weight:500">O cliente assina com o dedo, confirmando o serviço.</p></div>
+  <div class="box"><div class="finish"><button class="btn cy" id="finish">Concluir e gerar comprovante</button></div><p class="need" id="need"></p></div>`;
+  setupSig(j);need();
+}
+function need(){const j=job();if(!j||j.fim||!$('need'))return;const m=[];if(!j.ck.every(Boolean))m.push(`${j.ck.filter(x=>!x).length} etapas do checklist`);if(!j.sig)m.push('assinatura do cliente');$('need').textContent=m.length?`Falta: ${m.join(' e ')}. Dá pra concluir assim mesmo, fica registrado no comprovante.`:''}
+function setupSig(j){const c=$('sig'),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b2545';
+  if(j.sig&&j.sig!=='demo'){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=j.sig}
+  let drawing=false,last=null;const pt=e=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{drawing=true;last=pt(e);c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!drawing)return;const p=pt(e);x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p};
+  c.onpointerup=c.onpointercancel=()=>{if(!drawing)return;drawing=false;j.sig=c.toDataURL('image/png');c.classList.add('done');save();need()};
+}
+function renderReceipt(j){const s=CONFIG.servicos[j.svc],done=j.ck.filter(Boolean).length;
+  $('sheet').innerHTML=`<button class="btn sm back" id="back">‹ Serviços de hoje</button><div id="rcWrap"><article class="receipt" id="rc"><div class="rh"><div><h2>${esc(CONFIG.empresa)}</h2><p style="color:var(--mute)">${esc(CONFIG.contato)}</p></div><div style="text-align:right"><b style="font-family:Sora;font-size:16px">OS ${j.n}</b><br>${new Date().toLocaleDateString('pt-BR')}<br>${j.ini?esc(j.ini)+' às ':''}${esc(j.fim)}</div></div>
+  <table><tbody><tr><td>Cliente</td><td class="r">${esc(j.cli)}</td></tr><tr><td>Endereço</td><td class="r">${esc(j.end||'—')}</td></tr><tr><td>Equipamento</td><td class="r">${esc(j.eq||'—')}</td></tr><tr><td>Serviço</td><td class="r">${esc(s.nome)}</td></tr><tr><td>Técnico</td><td class="r">${esc(CONFIG.tecnico)}</td></tr></tbody></table>
+  <h4>Checklist (${done} de ${j.ck.length})</h4><table><tbody>${s.etapas.map((e,i)=>`<tr><td>${j.ck[i]?'✓':'✗'} ${esc(e)}</td></tr>`).join('')}</tbody></table>
+  ${j.dmg?`<h4>Avaria já existente</h4><p class="dmg">${esc(j.dmg)}</p>`:''}${j.obs?`<h4>Observações</h4><p>${esc(j.obs)}</p>`:''}
+  ${j.fotos.length?`<h4>Fotos</h4><div class="photos">${j.fotos.map(f=>`<div class="ph"><img src="${f.src}" alt="Foto ${esc(f.tag)}"><span>${esc(f.tag)}</span></div>`).join('')}</div>`:''}
+  <h4>Valores</h4><table><tbody><tr><td>${esc(s.nome)}</td><td class="r">${brl(s.preco)}</td></tr>${j.pecas.filter(p=>p[0]).map(p=>`<tr><td>${num(p[1])}x ${esc(p[0])}</td><td class="r">${brl(num(p[1])*num(p[2]))}</td></tr>`).join('')}<tr><td><b>Total · ${esc(j.pag)}</b></td><td class="r"><b>${brl(total(j))}</b></td></tr></tbody></table>
+  <p style="margin-top:10px;color:var(--mute)">${esc(CONFIG.garantia)}</p>
+  <h4>Assinatura do cliente</h4>${j.sig&&j.sig!=='demo'?`<img class="s" src="${j.sig}" alt="Assinatura do cliente">`:j.sig==='demo'?`<svg width="200" height="60" viewBox="0 0 200 60" aria-label="Assinatura do cliente"><path d="M10 40c20-30 30 10 45-5s15-20 25 0 20 10 30-5 25 15 40 0 20-10 40 5" fill="none" stroke="#0b2545" stroke-width="2.4"/><line x1="0" y1="56" x2="200" y2="56" stroke="#0b2545"/></svg>`:'<p class="need">Sem assinatura.</p>'}
+  </article><div class="finish" style="margin-top:12px"><button class="btn cy" id="sendRc">Mandar resumo no WhatsApp</button><button class="btn" id="printRc">Imprimir ou salvar PDF</button><button class="btn" id="reopen">Reabrir OS</button></div></div>`;
+}
+function summary(j){const s=CONFIG.servicos[j.svc];const L=[`*${CONFIG.empresa}* · OS ${j.n}`,`Olá, ${j.cli}! Serviço concluído hoje às ${j.fim}.`,'',`Serviço: ${s.nome}`,`Equipamento: ${j.eq||'—'}`,`Checklist: ${j.ck.filter(Boolean).length} de ${j.ck.length} etapas feitas`];
+  if(j.dmg)L.push(`Avaria já existente: ${j.dmg}`);if(j.obs)L.push(`Observações: ${j.obs}`);
+  L.push('',`Serviço: ${brl(s.preco)}`);j.pecas.filter(p=>p[0]).forEach(p=>L.push(`${num(p[1])}x ${p[0]}: ${brl(num(p[1])*num(p[2]))}`));L.push(`*Total: ${brl(total(j))}* (${j.pag})`,'',CONFIG.garantia,`Técnico: ${CONFIG.tecnico}`);return L.join('\n')}
+
+$('jobs').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;cur=+b.dataset.n;$('main').classList.add('open');renderList();renderSheet();scrollTo({top:0})});
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=job();
+  if(b.id==='back'){$('main').classList.remove('open');return}
+  if(b.id==='allCk'){const v=!j.ck.every(Boolean);j.ck=j.ck.map(()=>v);if(v&&!j.ini)j.ini=hm();save();renderSheet();renderList();return}
+  if(b.dataset.photo){photoTag=b.dataset.photo;$('pick').click();return}
+  if(b.dataset.rmph!=null){const i=+b.dataset.rmph,f=j.fotos.splice(i,1)[0];save();renderSheet();toast('Foto apagada.',()=>{j.fotos.splice(i,0,f);save();renderSheet()});return}
+  if(b.id==='addPc'){j.pecas.push(['',1,0]);save();renderSheet();document.querySelector(`[data-pc="${j.pecas.length-1}"]`).focus();return}
+  if(b.dataset.rmpc!=null){j.pecas.splice(+b.dataset.rmpc,1);save();renderSheet();return}
+  if(b.id==='sigClear'){j.sig=null;save();renderSheet();return}
+  if(b.id==='finish'){j.fim=hm();if(!j.ini)j.ini=j.fim;save();renderSheet();renderList();toast(`OS ${j.n} concluída.`,()=>{j.fim=null;save();renderSheet();renderList()});return}
+  if(b.id==='reopen'){j.fim=null;save();renderSheet();renderList();return}
+  if(b.id==='printRc'){window.print();return}
+  if(b.id==='sendRc'){const t=j.tel.replace(/\D/g,'');const a=document.createElement('a');a.href=`https://wa.me/${t?(t.length<=11?'55'+t:t):''}?text=`+encodeURIComponent(summary(j));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}});
+$('sheet').addEventListener('change',e=>{const j=job(),el=e.target;
+  if(el.dataset.ck!=null){j.ck[+el.dataset.ck]=el.checked;if(el.checked&&!j.ini)j.ini=hm();el.closest('.ck').classList.toggle('on',el.checked);save();renderList();
+    const d=j.ck.filter(Boolean).length,p=d/j.ck.length;document.querySelector('.head .ring').outerHTML=ring(p);document.querySelector('.head p:last-child').textContent=`${d} de ${j.ck.length} etapas`;$('allCk').textContent=d===j.ck.length?'Desmarcar tudo':'Marcar tudo';need()}
+  if(el.id==='pag'){j.pag=el.value;save()}});
+$('sheet').addEventListener('input',e=>{const j=job(),el=e.target;if(el.id==='obs'||el.id==='dmg'){j[el.id]=el.value;save()}
+  if(el.dataset.pc!=null){j.pecas[+el.dataset.pc][+el.dataset.f]=el.dataset.f==='0'?el.value:el.value;save();$('tot').textContent=brl(total(j))}});
+let photoTag='Antes';
+$('pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=360,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);job().fotos.push({tag:photoTag,src:c.toDataURL('image/jpeg',.7)});save();renderSheet()};img.onerror=()=>toast('Não deu pra abrir essa imagem.');img.src=u};
+const hm=()=>new Date().toTimeString().slice(0,5);
+$('newOs').onclick=()=>{$('fm').reset();$('nHr').value=hm();$('dlg').showModal();$('nCli').focus()};
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;const cli=$('nCli').value.trim();if(!cli)return;const svc=$('nSvc').value;
+  const j={n:++S.seq,cli,tel:$('nTel').value.trim(),end:$('nEnd').value.trim(),svc,eq:$('nEq').value.trim(),hr:$('nHr').value||hm(),ck:CONFIG.servicos[svc].etapas.map(()=>false),obs:'',dmg:'',fotos:[],sig:null,pecas:[],pag:CONFIG.pagamentos[0],fim:null,ini:null};
+  S.list.push(j);cur=j.n;save();$('main').classList.add('open');renderList();renderSheet()});
+$('reset').onclick=()=>{const old=S;S=demo();S.list[0].sig='demo';S.list[0].fim='09:05';cur=S.list[1].n;save();renderList();renderSheet();toast('Voltou ao exemplo.',()=>{S=old;save();renderList();renderSheet()})};
+let undoFn=null;
+function toast(t,undo){$('toastT').textContent=t;undoFn=undo||null;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4500)}
+$('toastU').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true};
+let rw=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rw)>40&&$('sig')){rw=innerWidth;setupSig(job())}});
+renderList();renderSheet();
+}
+</script>
+</body>
+</html>

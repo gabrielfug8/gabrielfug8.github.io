@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de atendimentos · Solar Lar Planejados</title>
+<meta name="claude:search" content="Modelo de painel de atendimentos e vendas do dia para equipe pequena, sem CRM caro. Cada contato passa por Novo, Em negociação, Fechado ou Perdido, com origem, vendedor, valor e próximo passo. Mostra taxa de fechamento, valor fechado e exporta relatório. Exemplo fictício da Solar Lar Planejados, em grafite, azul e laranja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a sales floor huddle: quick, numbers-first, no jargon
+   IDEA the whiteboard with four columns where cards move left to right as deals progress
+   PICTURE the board with the day's cards and, above it, the funnel strip that shows how many turn into money
+   COLOUR night #111827 panels on light #eef1f5, blue #2563eb for actions, stage colours: new slate, negotiating amber, won green, lost red
+   TYPE Space Grotesk 700 for numbers and headings + Inter for text
+   LAYOUT laptop: header with KPIs, filters, 4 columns; phone: stage tabs show one column at a time */
+:root{color-scheme:light;--bg:#eef1f5;--card:#fff;--ink:#111827;--mute:#5b6474;--line:#dde2ea;--bl:#2563eb;--s1:#64748b;--s2:#d97706;--s3:#16a34a;--s4:#dc2626}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:"Space Grotesk",sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.demo{background:#000;color:#d1d5db;font-size:14px;padding:8px max(3vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.demo a{color:#fff;font-weight:800}
+.top{background:var(--ink);color:#fff;padding:20px max(3vw,16px) 22px}
+.top .in{max-width:1400px;margin:auto}
+.th{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.th h1{font-size:26px}
+.th small{color:#9ca3af;font-size:14px;display:block}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;color:var(--ink);text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.bl{background:var(--bl);border-color:var(--bl);color:#fff}
+.top .btn:not(.bl){background:#1f2937;border-color:#374151;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:#1f2937;border-radius:14px;padding:14px 16px}
+.kpi span{color:#9ca3af;font-size:14px}
+.kpi b{display:block;font-family:"Space Grotesk";font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi small{color:#9ca3af;font-size:13px}
+.funnel{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:14px;background:#374151}
+.funnel i{display:block;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#9ca3af}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.main{max-width:1400px;margin:auto;padding:16px max(3vw,16px) 50px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar select,.bar input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;min-height:42px;font-size:16px}
+.bar input[type=search]{width:220px}
+.stabs{display:none}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:#e3e8ef;border-radius:16px;padding:10px;min-height:200px}
+.col.over{outline:2px dashed var(--bl);outline-offset:-2px}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px}
+.ch h2{font-size:17px;display:flex;align-items:center;gap:8px}
+.ch h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ch span{font-size:14px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.cards{display:grid;gap:8px}
+.card{background:var(--card);border-radius:12px;padding:12px;border-left:4px solid var(--c);box-shadow:0 1px 2px rgb(0 0 0 / .06);cursor:grab}
+.card:active{cursor:grabbing}
+.card.dragging{opacity:.5}
+.card .t{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.card b{font-size:16px}
+.card .v{font-family:"Space Grotesk";font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .m{color:var(--mute);font-size:14px;margin-top:2px}
+.card .nx{font-size:14px;margin-top:6px;background:#f3f5f9;border-radius:8px;padding:6px 8px}
+.card .nx.late{background:#fee2e2;color:#991b1b}
+.card .row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.who{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:700;flex:none}
+.src{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;background:#eef2ff;color:#3730a3}
+.card .mv{margin-left:auto;display:flex;gap:4px}
+.card .mv button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800;color:var(--mute)}
+.card .mv button:hover{color:var(--ink);border-color:var(--ink)}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:16px 6px}
+dialog{border:0;border-radius:16px;padding:22px;max-width:500px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgb(17 24 39 / .55)}
+dialog h2{font-size:22px;margin-bottom:14px}
+.f{display:grid;gap:5px;margin-bottom:12px}
+.f label{font-weight:600;font-size:14px}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;font-size:16px;width:100%;background:#fff}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dlgA{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.cta{background:var(--bl);color:#fff;padding:26px max(3vw,16px)}
+.cta>div{max-width:1400px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{font-size:26px}
+.cta a{background:#fff;color:var(--bl);border-radius:10px;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;font-weight:800;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;z-index:40;display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:0;color:#93c5fd;font-weight:800}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:last-child{grid-column:1/-1}.kpi b{font-size:22px}
+  .stabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#e3e8ef;border-radius:12px;padding:4px;margin-bottom:12px;position:sticky;top:0;z-index:5}
+  .stabs button{border:0;background:none;border-radius:9px;min-height:42px;font-weight:700;font-size:14px;color:var(--mute)}
+  .stabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .1)}
+  .board{grid-template-columns:minmax(0,1fr)}.col:not(.show){display:none}.bar input[type=search]{width:100%}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Modelo de demonstração · empresa, clientes e valores fictícios</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
+<header class="top"><div class="in">
+  <div class="th"><div><h1 id="bName"></h1><small id="bSub"></small></div>
+    <div class="acts"><button class="btn bl" id="addBtn">+ Novo atendimento</button><button class="btn" id="report">Relatório do dia</button><button class="btn" id="csv">Exportar planilha</button><button class="btn" id="reset">Voltar ao exemplo</button></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="funnel" id="funnel" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+</div></header>
+
+<main class="main">
+  <div class="bar">
+    <select id="fDay" aria-label="Período"><option value="hoje">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
+    <select id="fSeller" aria-label="Vendedor"></select>
+    <select id="fSrc" aria-label="Origem"></select>
+    <input type="search" id="q" placeholder="Buscar cliente" aria-label="Buscar cliente">
+  </div>
+  <div class="stabs" role="tablist" aria-label="Etapas" id="stabs"></div>
+  <div class="board" id="board"></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form method="dialog" id="fm">
+    <h2 id="dlgT">Novo atendimento</h2>
+    <div class="g2"><div class="f"><label for="lName">Cliente</label><input id="lName" required></div><div class="f"><label for="lTel">WhatsApp</label><input id="lTel" type="tel" inputmode="tel"></div></div>
+    <div class="f"><label for="lWhat">Interesse</label><input id="lWhat" placeholder="Ex.: cozinha planejada"></div>
+    <div class="g2"><div class="f"><label for="lVal">Valor estimado (R$)</label><input id="lVal" type="number" min="0" step="1" inputmode="decimal"></div><div class="f"><label for="lSrc">Origem</label><select id="lSrc"></select></div></div>
+    <div class="g2"><div class="f"><label for="lSeller">Vendedor</label><select id="lSeller"></select></div><div class="f"><label for="lStage">Etapa</label><select id="lStage"></select></div></div>
+    <div class="g2"><div class="f"><label for="lNext">Próximo passo</label><input id="lNext" placeholder="Ex.: mandar orçamento"></div><div class="f"><label for="lWhen">Quando</label><input id="lWhen" type="date"></div></div>
+    <div class="f" id="lostF"><label for="lLost">Motivo da perda</label><select id="lLost"></select></div>
+    <div class="dlgA"><button class="btn" value="del" id="lDel" formnovalidate>Apagar</button><span style="display:flex;gap:8px;margin-left:auto"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn bl" value="ok">Salvar</button></span></div>
+  </form>
+</dialog>
+<dialog id="rep" aria-labelledby="repT"><h2 id="repT">Relatório</h2><pre id="repTxt" style="white-space:pre-wrap;background:#f3f5f9;border-radius:10px;padding:12px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:55vh;overflow:auto"></pre><div class="dlgA" style="margin-top:12px"><button class="btn" id="repCopy">Copiar</button><a class="btn bl" id="repWa" target="_blank" rel="noopener">Mandar no WhatsApp</a><button class="btn" id="repClose">Fechar</button></div></dialog>
+
+<section class="cta"><div><div><h2>Quer um painel assim pra sua equipe?</h2><p style="margin-top:4px;opacity:.9">Com suas etapas, seus vendedores e as origens dos seus clientes. Sem mensalidade de CRM.</p></div><a href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20um%20painel%20de%20atendimentos%20pra%20minha%20equipe." target="_blank" rel="noopener">Quero um desse</a></div></section>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastU" hidden>Desfazer</button></div>
+
+<script>
+/* ======= CONFIGURAÇÃO: troque aqui para cada cliente ======= */
+const CONFIG={
+  nome:'Solar Lar Planejados',
+  sub:'Atendimentos e vendas da loja',
+  etapas:[['novo','Novo','#64748b'],['neg','Em negociação','#d97706'],['ganho','Fechado','#16a34a'],['perdido','Perdido','#dc2626']],
+  vendedores:[['bia','Bia','#7c3aed'],['leo','Léo','#0891b2'],['carla','Carla','#db2777']],
+  origens:['Instagram','WhatsApp','Indicação','Loja física','Google'],
+  motivosPerda:['Preço','Prazo','Comprou no concorrente','Desistiu','Sem resposta'],
+  metaDia:15000,           /* meta de valor fechado por dia (R$) */
+  whatsappGerente:''       /* número para mandar o relatório; vazio = escolher na hora */
+};
+/* =========================================================== */
+{
+const $=id=>document.getElementById(id);
+const KEY='atendimentos-demo-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=dk(new Date());
+const stage=id=>CONFIG.etapas.find(e=>e[0]===id);
+const sel=id=>CONFIG.vendedores.find(v=>v[0]===id)||['?','?','#999'];
+$('bName').textContent=CONFIG.nome;$('bSub').textContent=CONFIG.sub;
+
+function demo(){
+  const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dk(d)},fwd=n=>{const d=new Date();d.setDate(d.getDate()+n);return dk(d)};
+  const L=[
+    ['Fernanda A.','Cozinha planejada',18500,'Instagram','bia','novo','Ligar para marcar medição',fwd(0),0],
+    ['Ricardo P.','Guarda-roupa casal',7200,'Indicação','leo','novo','Mandar catálogo',fwd(1),0],
+    ['Juliana e Bruno','Apartamento inteiro',62000,'Loja física','carla','neg','Apresentar projeto 3D',fwd(1),0],
+    ['Marta S.','Home office',5400,'WhatsApp','bia','neg','Retornar com desconto',ago(1),0],
+    ['Clínica Bem Estar','Recepção e consultórios',28000,'Google','leo','neg','Visita técnica',fwd(2),0],
+    ['André L.','Painel de TV',3100,'Instagram','carla','ganho','Agendar montagem',fwd(5),0],
+    ['Sônia R.','Banheiro',4600,'Indicação','bia','ganho','Enviar contrato',fwd(0),0],
+    ['Paulo M.','Cozinha compacta',9800,'WhatsApp','leo','perdido','',null,0,'Preço'],
+    ['Gabriela T.','Quarto infantil',6900,'Instagram','carla','novo','Responder mensagem',fwd(0),0],
+    ['Hotel Mirante','Quartos (12)',96000,'Google','carla','neg','Reunião com o gerente',fwd(3),2],
+    ['Lucas V.','Escritório',8200,'Loja física','bia','ganho','',null,1],
+    ['Renata C.','Closet',12400,'Indicação','leo','ganho','',null,2],
+    ['Diego F.','Lavanderia',2900,'WhatsApp','bia','perdido','',null,3,'Sem resposta'],
+    ['Amanda K.','Cozinha planejada',21000,'Instagram','leo','perdido','',null,4,'Comprou no concorrente'],
+    ['Pedro e Lia','Sala e cozinha',33000,'Loja física','carla','ganho','',null,5],
+    ['Vera N.','Guarda-roupa',6100,'Google','bia','neg','Mandar 2ª opção de acabamento',ago(2),6],
+    ['Escola Aprender','Armários das salas',41000,'Indicação','leo','neg','Aprovar orçamento na diretoria',fwd(6),9],
+    ['Rafael D.','Home theater',8800,'Instagram','carla','ganho','',null,12]];
+  return {seq:L.length,list:L.map((x,i)=>({id:'l'+i,nome:x[0],tel:'',o:x[1],v:x[2],src:x[3],sel:x[4],st:x[5],nx:x[6],nxd:x[7],dia:ago(x[8]),lost:x[9]||''}))}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!Array.isArray(S.list))S=demo();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+$('fSeller').innerHTML='<option value="">Todos os vendedores</option>'+CONFIG.vendedores.map(v=>`<option value="${v[0]}">${esc(v[1])}</option>`).join('');
+$('fSrc').innerHTML='<option value="">Todas as origens</option>'+CONFIG.origens.map(o=>`<option>${esc(o)}</option>`).join('');
+$('lSrc').innerHTML=CONFIG.origens.map(o=>`<option>${esc(o)}</option>`).join('');
+$('lSeller').innerHTML=CONFIG.vendedores.map(v=>`<option value="${v[0]}">${esc(v[1])}</option>`).join('');
+$('lStage').innerHTML=CONFIG.etapas.map(e=>`<option value="${e[0]}">${esc(e[1])}</option>`).join('');
+$('lLost').innerHTML=CONFIG.motivosPerda.map(o=>`<option>${esc(o)}</option>`).join('');
+let showStage=CONFIG.etapas[0][0];
+
+function filtered(){const d=$('fDay').value,lim=new Date();lim.setDate(lim.getDate()-(d==='hoje'?0:+d-1));const lk=dk(lim),s=$('fSeller').value,o=$('fSrc').value,q=$('q').value.trim().toLowerCase();
+  return S.list.filter(l=>(l.dia>=lk||(d==='hoje'&&(l.st==='novo'||l.st==='neg')))&&(!s||l.sel===s)&&(!o||l.src===o)&&(!q||l.nome.toLowerCase().includes(q)))}
+function render(){
+  const l=filtered(),by=k=>l.filter(x=>x.st===k),sum=a=>a.reduce((s,x)=>s+x.v,0);
+  const won=by('ganho'),lost=by('perdido'),closed=won.length+lost.length,open=[...by('novo'),...by('neg')];
+  const per=$('fDay').value==='hoje';const meta=CONFIG.metaDia*(per?1:+$('fDay').value);
+  $('kpis').innerHTML=`<div class="kpi"><span>Atendimentos</span><b>${l.length}</b><small>${by('novo').length} novos</small></div>
+  <div class="kpi"><span>Em aberto</span><b>${brl(sum(open))}</b><small>${open.length} em andamento</small></div>
+  <div class="kpi"><span>Fechado</span><b style="color:#4ade80">${brl(sum(won))}</b><small>${Math.round(sum(won)/meta*100)}% da meta de ${brl(meta)}</small></div>
+  <div class="kpi"><span>Taxa de fechamento</span><b>${closed?Math.round(won.length/closed*100):0}%</b><small>${won.length} de ${closed} decididos</small></div>
+  <div class="kpi"><span>Ticket médio</span><b>${brl(won.length?sum(won)/won.length:0)}</b><small>nos fechados</small></div>`;
+  $('funnel').innerHTML=CONFIG.etapas.map(e=>`<i style="width:${l.length?by(e[0]).length/l.length*100:0}%;background:${e[2]}"></i>`).join('');
+  $('legend').innerHTML=CONFIG.etapas.map(e=>`<span style="--c:${e[2]}">${esc(e[1])} ${by(e[0]).length}</span>`).join('');
+  $('stabs').innerHTML=CONFIG.etapas.map(e=>`<button role="tab" data-show="${e[0]}" aria-selected="${showStage===e[0]}">${esc(e[1].split(' ').pop())} ${by(e[0]).length}</button>`).join('');
+  $('board').innerHTML=CONFIG.etapas.map((e,i)=>{const c=by(e[0]).sort((a,b)=>(a.nxd||'9').localeCompare(b.nxd||'9'));
+    return `<section class="col ${showStage===e[0]?'show':''}" data-col="${e[0]}" style="--c:${e[2]}" aria-label="${esc(e[1])}"><div class="ch"><h2>${esc(e[1])}</h2><span>${c.length} · ${brl(sum(c))}</span></div><div class="cards">${c.length?c.map(x=>card(x,i)).join(''):'<p class="empty">Arraste um card pra cá ou use as setas.</p>'}</div></section>`}).join('');
+}
+function card(x,i){const v=sel(x.sel),late=x.nxd&&x.nxd<today&&(x.st==='novo'||x.st==='neg');
+  return `<article class="card" draggable="true" data-id="${x.id}" style="--c:${stage(x.st)[2]}" tabindex="0" aria-label="${esc(x.nome)}, ${esc(x.o)}, ${brl(x.v)}"><div class="t"><b>${esc(x.nome)}</b><span class="v">${brl(x.v)}</span></div><p class="m">${esc(x.o)}</p>
+  ${x.st==='perdido'&&x.lost?`<p class="nx late">Perdido: ${esc(x.lost)}</p>`:x.nx?`<p class="nx ${late?'late':''}">${late?'Atrasado: ':''}${esc(x.nx)}${x.nxd?' · '+(x.nxd===today?'hoje':new Date(x.nxd+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'})):''}</p>`:''}
+  <div class="row"><span class="who" style="background:${v[2]}" title="${esc(v[1])}">${esc(v[1][0])}</span><span class="src">${esc(x.src)}</span><span class="mv">${i>0?`<button data-mv="-1" data-id="${x.id}" aria-label="Voltar etapa">‹</button>`:''}${i<CONFIG.etapas.length-1?`<button data-mv="1" data-id="${x.id}" aria-label="Avançar etapa">›</button>`:''}</span></div></article>`}
+function move(id,to){const x=S.list.find(l=>l.id===id);if(!x||x.st===to)return;const from=x.st,fromLost=x.lost;x.st=to;if(to==='perdido'&&!x.lost)x.lost=CONFIG.motivosPerda[0];if(to!=='perdido')x.lost='';save();render();
+  toast(`${x.nome} → ${stage(to)[1]}${to==='perdido'?' (toque no card para mudar o motivo)':''}`,()=>{x.st=from;x.lost=fromLost;save();render()})}
+$('board').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b){const x=S.list.find(l=>l.id===b.dataset.id),i=CONFIG.etapas.findIndex(s=>s[0]===x.st);move(x.id,CONFIG.etapas[i+ +b.dataset.mv][0]);return}
+  const c=e.target.closest('.card');if(c)edit(c.dataset.id)});
+$('board').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();edit(c.dataset.id)}});
+let dragId=null;
+$('board').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
+$('board').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+$('board').addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();document.querySelectorAll('.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')});
+$('board').addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();move(dragId,col.dataset.col)});
+$('stabs').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;showStage=b.dataset.show;render()});
+['fDay','fSeller','fSrc'].forEach(id=>$(id).onchange=render);$('q').oninput=render;
+
+let editing=null;
+function edit(id){editing=id?S.list.find(l=>l.id===id):null;const x=editing||{nome:'',tel:'',o:'',v:'',src:CONFIG.origens[0],sel:CONFIG.vendedores[0][0],st:'novo',nx:'',nxd:today,lost:''};
+  $('dlgT').textContent=editing?'Editar atendimento':'Novo atendimento';$('lDel').hidden=!editing;
+  $('lName').value=x.nome;$('lTel').value=x.tel||'';$('lWhat').value=x.o;$('lVal').value=x.v;$('lSrc').value=x.src;$('lSeller').value=x.sel;$('lStage').value=x.st;$('lNext').value=x.nx||'';$('lWhen').value=x.nxd||'';$('lLost').value=x.lost||CONFIG.motivosPerda[0];$('lostF').hidden=x.st!=='perdido';
+  $('dlg').showModal();$('lName').focus()}
+$('lStage').onchange=()=>{$('lostF').hidden=$('lStage').value!=='perdido'};
+$('addBtn').onclick=()=>edit(null);
+$('dlg').addEventListener('close',()=>{const r=$('dlg').returnValue;
+  if(r==='del'&&editing){const i=S.list.indexOf(editing),x=editing;S.list.splice(i,1);save();render();toast(`${x.nome} apagado.`,()=>{S.list.splice(i,0,x);save();render()});return}
+  if(r!=='ok')return;const nome=$('lName').value.trim();if(!nome)return;
+  const x=editing||{id:'l'+(S.seq++),dia:today};Object.assign(x,{nome,tel:$('lTel').value.trim(),o:$('lWhat').value.trim(),v:Math.max(0,parseFloat($('lVal').value)||0),src:$('lSrc').value,sel:$('lSeller').value,st:$('lStage').value,nx:$('lNext').value.trim(),nxd:$('lWhen').value||null,lost:$('lStage').value==='perdido'?$('lLost').value:''});
+  if(!editing)S.list.push(x);save();if(innerWidth<=820)showStage=x.st;render();toast(editing?'Atendimento atualizado.':`${x.nome} entrou no painel.`)});
+
+function reportText(){const l=filtered(),by=k=>l.filter(x=>x.st===k),sum=a=>a.reduce((s,x)=>s+x.v,0);const won=by('ganho'),lost=by('perdido');
+  const per=$('fDay').selectedOptions[0].textContent;const L=[`Relatório · ${CONFIG.nome}`,`${per} (${new Date().toLocaleDateString('pt-BR')})`,'',`Atendimentos: ${l.length}`,`Fechados: ${won.length} · ${brl(sum(won))}`,`Perdidos: ${lost.length}`,`Em aberto: ${by('novo').length+by('neg').length} · ${brl(sum([...by('novo'),...by('neg')]))}`,'','Por vendedor:'];
+  CONFIG.vendedores.forEach(v=>{const w=won.filter(x=>x.sel===v[0]);L.push(`- ${v[1]}: ${l.filter(x=>x.sel===v[0]).length} atendimentos, ${w.length} fechados (${brl(sum(w))})`)});
+  L.push('','Por origem:');CONFIG.origens.forEach(o=>{const n=l.filter(x=>x.src===o).length;if(n)L.push(`- ${o}: ${n} (${won.filter(x=>x.src===o).length} fechados)`)});
+  if(lost.length){L.push('','Motivos de perda:');CONFIG.motivosPerda.forEach(m=>{const n=lost.filter(x=>x.lost===m).length;if(n)L.push(`- ${m}: ${n}`)})}
+  const late=l.filter(x=>x.nxd&&x.nxd<today&&(x.st==='novo'||x.st==='neg'));if(late.length){L.push('','Retornos atrasados:');late.forEach(x=>L.push(`- ${x.nome}: ${x.nx}`))}
+  return L.join('\n')}
+$('report').onclick=()=>{const t=reportText();$('repTxt').textContent=t;$('repWa').href=`https://wa.me/${CONFIG.whatsappGerente}?text=`+encodeURIComponent(t);$('rep').showModal()};
+$('repClose').onclick=()=>$('rep').close();
+$('repCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('repTxt').textContent);toast('Relatório copiado.')}catch(e){toast('Não deu pra copiar aqui.')}};
+$('csv').onclick=()=>{const rows=[['Data','Cliente','WhatsApp','Interesse','Valor','Origem','Vendedor','Etapa','Próximo passo','Quando','Motivo da perda']];
+  S.list.forEach(x=>rows.push([x.dia.split('-').reverse().join('/'),x.nome,x.tel||'',x.o,String(x.v).replace('.',','),x.src,sel(x.sel)[1],stage(x.st)[1],x.nx||'',x.nxd?x.nxd.split('-').reverse().join('/'):'',x.lost||'']));
+  const csv='﻿'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`atendimentos-${today}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('reset').onclick=()=>{const old=S;S=demo();save();render();toast('Voltou ao exemplo.',()=>{S=old;save();render()})};
+let undoFn=null;
+function toast(t,undo){$('toastT').textContent=t;undoFn=undo||null;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4500)}
+$('toastU').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true};
+render();
+}
+</script>
+</body>
+</html>

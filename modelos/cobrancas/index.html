@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobranças · Marmitaria Tempero da Vila</title>
+<meta name="claude:search" content="Modelo de controle de fiado, mensalidades e parcelas para comércio de bairro, salão, academia pequena ou marmitaria por assinatura. Mostra no mês o que está pago, a vencer e vencido, manda lembrete de cobrança pronto no WhatsApp e exporta para planilha. Exemplo fictício da Marmitaria Tempero da Vila, em branco, verde-petróleo e tomate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE the owner behind the counter: plain, kind, firm about money
+   IDEA the old "caderninho do fiado" turned into a clean monthly ledger with stamps
+   PICTURE the month's list where each line carries a stamp: PAGO, VENCE HOJE, VENCIDO, with the overdue total on top
+   COLOUR white #fbfaf7, ink #17201f, petrol #0f5c5c for actions, tomato #d9481e for overdue, green #15803d for paid
+   TYPE Bricolage Grotesque 800 for figures and names + Inter for text
+   LAYOUT laptop: three totals, filters, ledger list with actions on the right; phone: totals 2x2, rows stack */
+:root{color-scheme:light;--bg:#f6f4ef;--card:#fff;--ink:#17201f;--mute:#5f6b69;--line:#e2dfd6;--pt:#0f5c5c;--pts:#e2f0ee;--tm:#d9481e;--tms:#fde7df;--ok:#15803d;--oks:#dcfce7;--am:#a16207;--ams:#fef3c7}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pt);outline-offset:3px}
+.demo{background:var(--ink);color:#e6ece9;font-size:14px;padding:8px max(4vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.demo a{color:#fff;font-weight:800}
+.wrap{max-width:1120px;margin:auto;padding:0 max(4vw,16px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0 14px}
+header h1{font-size:28px}
+header small{display:block;color:var(--mute);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.pt{background:var(--pt);color:#fff;border-color:var(--pt)}
+.month{display:flex;align-items:center;gap:6px;margin:4px 0 16px}
+.month h2{font-size:clamp(28px,4vw,40px);min-width:0}
+.month button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.tots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tot span{color:var(--mute);font-size:14px;font-weight:600}
+.tot b{display:block;font-family:"Bricolage Grotesque";font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tot small{color:var(--mute);font-size:13px}
+.tot.late{background:var(--tms);border-color:#f6c3b2}
+.tot.late b{color:var(--tm)}
+.tot.ok b{color:var(--ok)}
+.meter{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px;display:flex}
+.meter i{display:block;height:100%}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .c{opacity:.7;margin-left:4px}
+.bar input{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;font-size:16px;margin-left:auto;width:220px}
+.ledger{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:40px}
+.ln{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 110px 120px auto;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.ln:first-child{border-top:0}
+.ln .who b{display:block;font-family:"Bricolage Grotesque";font-size:18px}
+.ln .who span,.ln .what span{color:var(--mute);font-size:14px}
+.ln .what{font-size:15px}
+.kind{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--pts);color:var(--pt);margin-right:6px}
+.ln .val{font-family:"Bricolage Grotesque";font-size:19px;text-align:right;font-variant-numeric:tabular-nums}
+.stamp{justify-self:start;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:2px solid;border-radius:6px;padding:2px 8px;transform:rotate(-2deg)}
+.stamp.pago{color:var(--ok);background:var(--oks)}
+.stamp.vencido{color:var(--tm);background:var(--tms)}
+.stamp.hoje{color:var(--am);background:var(--ams)}
+.stamp.aberto{color:var(--mute);background:#f3f2ee;border-color:#d4d1c7}
+.ln .do{display:flex;gap:6px;justify-content:flex-end}
+.ln .do button,.ln .do a{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ln .do .pay{background:var(--pt);color:#fff;border-color:var(--pt)}
+.ln .do .wa{color:var(--ok);border-color:#bfe5cb}
+.ln.is-pago .who b,.ln.is-pago .val{color:var(--mute)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+dialog{border:0;border-radius:18px;padding:22px;max-width:460px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgb(23 32 31 / .5)}
+dialog h2{font-size:24px;margin-bottom:14px}
+.f{display:grid;gap:5px;margin-bottom:12px}
+.f label{font-weight:600;font-size:14px}
+.f input,.f select{border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;font-size:16px;width:100%;background:#fff}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .1)}
+.hint{color:var(--mute);font-size:14px;margin:-4px 0 12px}
+.cta{background:var(--pt);color:#fff;padding:26px max(4vw,16px)}
+.cta>div{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{font-size:26px}
+.cta a{background:#fff;color:var(--pt);border-radius:12px;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;font-weight:800;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;z-index:40;display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:0;color:#7dd3c8;font-weight:800}
+@media(max-width:860px){.tots{grid-template-columns:repeat(2,minmax(0,1fr))}.tot{padding:12px}.tot b{font-size:clamp(19px,5.6vw,30px)}.ln{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.ln .what{grid-column:1}.ln .val{grid-row:1;grid-column:2}.ln .stamp{grid-column:2;grid-row:2;justify-self:end}.ln .do{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}.bar input{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Modelo de demonstração · clientes e valores fictícios</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
+<div class="wrap">
+  <header>
+    <div><h1 id="bName"></h1><small id="bSub"></small></div>
+    <div class="acts"><button class="btn pt" id="addBtn">+ Lançar</button><button class="btn" id="csv">Exportar planilha</button><button class="btn" id="reset">Voltar ao exemplo</button></div>
+  </header>
+  <div class="month"><button id="prev" aria-label="Mês anterior">‹</button><button id="next" aria-label="Próximo mês">›</button><h2 id="mTitle" aria-live="polite"></h2></div>
+  <div class="tots" id="tots"></div>
+  <div class="bar">
+    <div class="chips" id="fSt" role="group" aria-label="Situação"></div>
+    <div class="chips" id="fKind" role="group" aria-label="Tipo"></div>
+    <input type="search" id="q" placeholder="Buscar cliente" aria-label="Buscar cliente">
+  </div>
+  <div class="ledger" id="ledger"></div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form method="dialog" id="fm">
+    <h2 id="dlgT">Novo lançamento</h2>
+    <div class="seg" role="group" aria-label="Tipo de lançamento" id="seg"></div>
+    <p class="hint" id="kHint"></p>
+    <div class="f"><label for="fCli">Cliente</label><input id="fCli" list="clis" required autocomplete="off"><datalist id="clis"></datalist></div>
+    <div class="f" id="telF"><label for="fTel">WhatsApp do cliente</label><input id="fTel" type="tel" inputmode="tel" placeholder="(11) 90000-0000"></div>
+    <div class="f"><label for="fDesc">Descrição</label><input id="fDesc"></div>
+    <div class="g2">
+      <div class="f"><label for="fVal" id="valL">Valor (R$)</label><input id="fVal" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
+      <div class="f" id="nF"><label for="fN">Parcelas</label><input id="fN" type="number" min="2" max="24" step="1" value="3"></div>
+      <div class="f"><label for="fDue" id="dueL">Vencimento</label><input id="fDue" type="date" required></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pt" value="ok">Lançar</button></div>
+  </form>
+</dialog>
+
+<section class="cta"><div><div><h2>Quer um controle assim pro seu negócio?</h2><p style="margin-top:4px;opacity:.9">Fiado, mensalidade de aluno, assinatura ou parcelas, com lembrete pronto no WhatsApp.</p></div><a href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20um%20controle%20de%20fiado%20e%20mensalidades." target="_blank" rel="noopener">Quero um desse</a></div></section>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastU" hidden>Desfazer</button></div>
+
+<script>
+/* ======= CONFIGURAÇÃO: troque aqui para cada cliente ======= */
+const CONFIG={
+  nome:'Marmitaria Tempero da Vila',
+  sub:'Fiado, assinaturas e parcelas',
+  pix:'chave-pix@exemplo.com',
+  tipos:{fiado:'Fiado',mensal:'Assinatura',parcela:'Parcela'},  /* renomeie: ex. mensal → 'Mensalidade' numa academia */
+  lembrete:'Oi, {nome}! Tudo bem? Passando pra lembrar do {tipo} de {valor} ({desc}) que {quando}. Pode pagar no Pix {pix}. Obrigado!',
+  diaPadrao:10           /* dia de vencimento sugerido */
+};
+/* =========================================================== */
+{
+const $=id=>document.getElementById(id);
+const KEY='cobrancas-demo-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fk=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=dk(new Date());
+$('bName').textContent=CONFIG.nome;$('bSub').textContent=CONFIG.sub;
+
+function demo(){
+  const t=new Date(),y=t.getFullYear(),m=t.getMonth();
+  const D=(mo,d)=>dk(new Date(y,m+mo,d));
+  const cl=[['Dona Lúcia','11900000001'],['Seu Jorge (oficina)','11900000002'],['Patrícia Mendes','11900000003'],['Escritório Alfa','11900000004'],['Renato Lima','11900000005'],['Camila Rocha','11900000006'],['Gráfica Pontual','11900000007'],['Tiago Nunes','11900000008']].map((c,i)=>({id:'c'+i,nome:c[0],tel:c[1]}));
+  const c=[];let n=0;const add=(cli,tipo,desc,valor,venc,pago)=>c.push({id:'x'+(n++),cli,tipo,desc,valor,venc,pago:pago||null});
+  for(let mo=-2;mo<=1;mo++){
+    add('c3','mensal','Assinatura 20 marmitas',380,D(mo,5),mo<0||(mo===0&&t.getDate()>6)?D(mo,4):null);
+    add('c0','mensal','Assinatura 10 marmitas',200,D(mo,10),mo<0?D(mo,9):null);
+    add('c5','mensal','Assinatura 20 marmitas',380,D(mo,15),mo<0?D(mo,15):null);
+    add('c6','mensal','Almoço da equipe (5 pessoas)',1150,D(mo,20),mo<0?D(mo,21):null);
+  }
+  add('c1','fiado','Marmitas da semana (6)',108,D(-1,28),null);
+  add('c1','fiado','Marmitas da semana (6)',108,D(0,Math.max(2,t.getDate()-3)),null);
+  add('c4','fiado','Marmita + suco',27.5,D(0,Math.max(1,t.getDate()-6)),D(0,Math.max(1,t.getDate()-6)));
+  add('c7','fiado','Feijoada de sábado (2)',64,D(0,t.getDate()),null);
+  add('c4','fiado','Marmitas (3)',54,D(0,Math.min(27,t.getDate()+5)),null);
+  for(let i=0;i<4;i++)add('c3','parcela',`Encomenda de festa ${i+1}/4`,175,D(i-1,12),i===0?D(-1,12):null);
+  add('c2','parcela','Kit congelados 1/2',140,D(0,8),D(0,6));add('c2','parcela','Kit congelados 2/2',140,D(1,8),null);
+  return {cli:cl,ch:c,seq:n}}
+let st;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){st=null}
+if(!st||!Array.isArray(st.ch))st=demo();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const cli=id=>st.cli.find(c=>c.id===id)||{nome:'?',tel:''};
+const status=c=>c.pago?'pago':c.venc<today?'vencido':c.venc===today?'hoje':'aberto';
+const ST={pago:'Pago',vencido:'Vencido',hoje:'Vence hoje',aberto:'A vencer'};
+
+let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+const F={st:'todos',kind:'todos',q:''};
+const ym=d=>dk(d).slice(0,7);
+function inMonth(){return st.ch.filter(c=>c.venc.slice(0,7)===ym(cur))}
+function render(){
+  {const t=cur.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('mTitle').textContent=t[0].toUpperCase()+t.slice(1)}
+  const m=inMonth(),sum=f=>m.filter(f).reduce((s,c)=>s+c.valor,0);
+  const tot=sum(()=>true),paid=sum(c=>c.pago),late=sum(c=>status(c)==='vencido'),open=tot-paid-late;
+  const lateAll=st.ch.filter(c=>status(c)==='vencido'),lateAllV=lateAll.reduce((s,c)=>s+c.valor,0),before=lateAllV-late;
+  $('tots').innerHTML=`<div class="tot"><span>A receber no mês</span><b>${brl(tot)}</b><small>${m.length} lançamentos</small><div class="meter" aria-hidden="true"><i style="width:${tot?paid/tot*100:0}%;background:var(--ok)"></i><i style="width:${tot?late/tot*100:0}%;background:var(--tm)"></i></div></div>
+  <div class="tot ok"><span>Recebido</span><b>${brl(paid)}</b><small>${tot?Math.round(paid/tot*100):0}% do mês</small></div>
+  <div class="tot"><span>A vencer</span><b>${brl(open)}</b><small>${m.filter(c=>['aberto','hoje'].includes(status(c))).length} em aberto</small></div>
+  <div class="tot late"><span>Vencido</span><b>${brl(late)}</b><small>${before>0?`+ ${brl(before)} de meses anteriores`:'neste mês'}</small></div>`;
+  const cnt=k=>m.filter(c=>k==='todos'||status(c)===k||(k==='aberto'&&status(c)==='hoje')).length;
+  $('fSt').innerHTML=[['todos','Todos'],['vencido','Vencidos'],['aberto','A vencer'],['pago','Pagos']].map(([k,l])=>`<button class="chip" data-st="${k}" aria-pressed="${F.st===k}">${l}<span class="c">${cnt(k)}</span></button>`).join('');
+  $('fKind').innerHTML=[['todos','Tudo'],...Object.entries(CONFIG.tipos)].map(([k,l])=>`<button class="chip" data-kind="${k}" aria-pressed="${F.kind===k}">${esc(l)}</button>`).join('');
+  const order={vencido:0,hoje:1,aberto:2,pago:3};
+  const l=m.filter(c=>(F.st==='todos'||status(c)===F.st||(F.st==='aberto'&&status(c)==='hoje'))&&(F.kind==='todos'||c.tipo===F.kind)&&(!F.q||cli(c.cli).nome.toLowerCase().includes(F.q))).sort((a,b)=>order[status(a)]-order[status(b)]||a.venc.localeCompare(b.venc));
+  $('ledger').innerHTML=l.length?l.map(c=>{const s=status(c),p=cli(c.cli),d=fk(c.venc);const late=s==='vencido'?Math.round((fk(today)-d)/864e5):0;
+    return `<div class="ln is-${s}"><div class="who"><b>${esc(p.nome)}</b><span>${s==='pago'?'Pago em '+fk(c.pago).toLocaleDateString('pt-BR'):(s==='vencido'?`Venceu ${d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})} · ${late} ${late===1?'dia':'dias'} de atraso`:`Vence ${d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}`)}</span></div>
+    <div class="what"><span class="kind">${esc(CONFIG.tipos[c.tipo])}</span>${esc(c.desc)}</div>
+    <div class="val">${brl(c.valor)}</div><span class="stamp ${s}">${ST[s]}</span>
+    <div class="do">${s==='pago'?`<button data-unpay="${c.id}">Desfazer</button>`:`<button class="pay" data-pay="${c.id}">Recebi</button>${p.tel?`<a class="wa" href="${waLink(c)}" target="_blank" rel="noopener">Cobrar</a>`:''}`}<button data-del="${c.id}" aria-label="Apagar lançamento de ${esc(p.nome)}">Apagar</button></div></div>`}).join(''):'<p class="empty">Nada por aqui com esse filtro.</p>';
+}
+function waLink(c){const p=cli(c.cli),s=status(c),d=fk(c.venc).toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+  const msg=CONFIG.lembrete.replace('{nome}',p.nome.replace(/\s*\(.*\)/,'')).replace('{tipo}',CONFIG.tipos[c.tipo].toLowerCase()).replace('{valor}',brl(c.valor)).replace('{desc}',c.desc).replace('{quando}',s==='vencido'?`venceu em ${d}`:s==='hoje'?'vence hoje':`vence em ${d}`).replace('{pix}',CONFIG.pix);
+  const t=p.tel.replace(/\D/g,'');return `https://wa.me/${t.length<=11?'55'+t:t}?text=`+encodeURIComponent(msg)}
+$('ledger').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pay){const c=st.ch.find(x=>x.id===b.dataset.pay);c.pago=today;save();render();toast(`${cli(c.cli).nome}: ${brl(c.valor)} recebido.`,()=>{c.pago=null;save();render()})}
+  else if(b.dataset.unpay){const c=st.ch.find(x=>x.id===b.dataset.unpay);const old=c.pago;c.pago=null;save();render();toast('Voltou para em aberto.',()=>{c.pago=old;save();render()})}
+  else if(b.dataset.del){const i=st.ch.findIndex(x=>x.id===b.dataset.del),c=st.ch[i];st.ch.splice(i,1);save();render();toast('Lançamento apagado.',()=>{st.ch.splice(i,0,c);save();render()})}});
+document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)F.st=b.dataset.st;if(b.dataset.kind)F.kind=b.dataset.kind;render()});
+$('q').oninput=e=>{F.q=e.target.value.trim().toLowerCase();render()};
+$('prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
+$('next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+
+/* add dialog */
+let kind='fiado';
+const HINT={fiado:'Uma compra na conta do cliente. Ele paga até o vencimento.',mensal:'Cria a cobrança deste mês e dos próximos 5, no mesmo dia.',parcela:'Divide o valor total em parcelas, uma por mês.'};
+function seg(){$('seg').innerHTML=Object.entries(CONFIG.tipos).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${kind===k}">${esc(l)}</button>`).join('');$('kHint').textContent=HINT[kind];$('nF').hidden=kind!=='parcela';$('valL').textContent=kind==='parcela'?'Valor total (R$)':kind==='mensal'?'Valor por mês (R$)':'Valor (R$)';$('dueL').textContent=kind==='fiado'?'Vencimento':'Primeiro vencimento'}
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;seg()};
+$('fCli').oninput=()=>{$('telF').hidden=st.cli.some(c=>c.nome.toLowerCase()===$('fCli').value.trim().toLowerCase())};
+$('addBtn').onclick=()=>{$('fm').reset();kind='fiado';seg();$('telF').hidden=false;$('clis').innerHTML=st.cli.map(c=>`<option value="${esc(c.nome)}">`).join('');
+  const d=new Date();d.setDate(d.getDate()+30);$('fDue').value=dk(d);$('dlg').showModal();$('fCli').focus()};
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;
+  const nome=$('fCli').value.trim(),val=parseFloat($('fVal').value),due=$('fDue').value;if(!nome||!(val>0)||!due)return;
+  let c=st.cli.find(x=>x.nome.toLowerCase()===nome.toLowerCase());if(!c){c={id:'c'+Date.now(),nome,tel:$('fTel').value.trim()};st.cli.push(c)}
+  const desc=$('fDesc').value.trim()||CONFIG.tipos[kind],base=fk(due),added=[];
+  const mk=(i,v,dsc)=>{const last=new Date(base.getFullYear(),base.getMonth()+i+1,0).getDate(),d=new Date(base.getFullYear(),base.getMonth()+i,Math.min(base.getDate(),last));const x={id:'x'+(st.seq++),cli:c.id,tipo:kind,desc:dsc,valor:Math.round(v*100)/100,venc:dk(d),pago:null};st.ch.push(x);added.push(x)};
+  if(kind==='fiado')mk(0,val,desc);else if(kind==='mensal')for(let i=0;i<6;i++)mk(i,val,desc);else{const n=Math.max(2,Math.min(24,parseInt($('fN').value)||2)),p=Math.floor(val/n*100)/100;for(let i=0;i<n;i++)mk(i,i===n-1?val-p*(n-1):p,`${desc} ${i+1}/${n}`)}
+  save();cur=new Date(base.getFullYear(),base.getMonth(),1);render();toast(`${added.length} ${added.length===1?'lançamento':'lançamentos'} para ${c.nome}.`,()=>{st.ch=st.ch.filter(x=>!added.includes(x));save();render()})});
+
+$('csv').onclick=()=>{const rows=[['Cliente','Telefone','Tipo','Descrição','Valor','Vencimento','Situação','Pago em']];
+  [...st.ch].sort((a,b)=>a.venc.localeCompare(b.venc)).forEach(c=>{const p=cli(c.cli);rows.push([p.nome,p.tel,CONFIG.tipos[c.tipo],c.desc,c.valor.toFixed(2).replace('.',','),fk(c.venc).toLocaleDateString('pt-BR'),ST[status(c)],c.pago?fk(c.pago).toLocaleDateString('pt-BR'):''])});
+  const csv='﻿'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`cobrancas-${today}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('reset').onclick=()=>{const old=st;st=demo();save();render();toast('Voltou ao exemplo.',()=>{st=old;save();render()})};
+let undoFn=null;
+function toast(t,undo){$('toastT').textContent=t;undoFn=undo||null;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,5000)}
+$('toastU').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true};
+render();
+}
+</script>
+</body>
+</html>

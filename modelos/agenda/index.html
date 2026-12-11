@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barbearia Bigode Fino · Agende seu horário</title>
+<meta name="claude:search" content="Modelo de agendamento pelo WhatsApp para barbearia, estúdio, estética ou consultório. O cliente escolhe o serviço, o profissional, o dia e um horário livre e manda a mensagem pronta. Tem a agenda do dia para o profissional. Exemplo fictício da Barbearia Bigode Fino, em creme, preto e vermelho tijolo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a neighbourhood barbershop: warm, direct, no fuss
+   IDEA the old appointment book on the counter: a ruled page where you pick a free line
+   PICTURE the time grid of the chosen day, booked lines struck through, free ones you tap
+   COLOUR paper #f5efe4, ink #1c1915, brick #9a3412 for the booking action, brass #a16207 for small marks
+   TYPE DM Serif Display for names and the big date + Inter for everything else
+   LAYOUT laptop: steps left, summary ticket right; phone: steps stacked, sticky confirm bar */
+:root{color-scheme:light;--bg:#f5efe4;--paper:#fffaf1;--ink:#1c1915;--mute:#6b6257;--line:#e2d8c6;--br:#9a3412;--brs:#fbe9df;--gold:#a16207}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--br);outline-offset:3px}
+.demo{background:var(--ink);color:#f5efe4;font-size:14px;padding:8px max(4vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.demo a{color:#fff;font-weight:800}
+header.top{padding:22px max(4vw,16px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;max-width:1180px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{font-family:"DM Serif Display",serif;font-weight:400;font-size:28px;line-height:1}
+.brand small{display:block;color:var(--mute);font-size:14px}
+.tabs{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;border-radius:999px;padding:0 16px;min-height:40px;font-weight:700;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.wrap{max-width:1180px;margin:auto;padding:0 max(4vw,16px) 70px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.step{margin-bottom:30px}
+.step h2{font-size:30px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+.step h2 i{font-style:normal;font-family:Inter;font-size:14px;font-weight:800;color:var(--gold)}
+.svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.opt{display:grid;gap:2px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:64px}
+.opt b{font-size:17px}
+.opt span{color:var(--mute);font-size:14px}
+.opt .pr{font-weight:800;color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--br);background:var(--brs);box-shadow:inset 0 0 0 1px var(--br)}
+.opt:hover{border-color:var(--br)}
+.pros{display:flex;gap:10px;flex-wrap:wrap}
+.pro{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 6px;font-weight:700;min-height:52px}
+.pro .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:"DM Serif Display";font-size:20px;color:#fff}
+.pro[aria-pressed=true]{border-color:var(--br);background:var(--brs);box-shadow:inset 0 0 0 1px var(--br)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.day{flex:none;width:72px;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.day small{display:block;color:var(--mute);font-size:13px;text-transform:capitalize}
+.day b{font-family:"DM Serif Display";font-weight:400;font-size:28px;line-height:1.1}
+.day[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.day[aria-pressed=true] small{color:#d9d0c2}
+.day:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.book{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin-top:12px;background-image:repeating-linear-gradient(transparent 0 47px,var(--line) 47px 48px)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;padding:10px 0}
+.slot{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.slot:hover:not(:disabled){border-color:var(--br)}
+.slot:disabled{background:none;color:#b3a895;text-decoration:line-through;cursor:not-allowed;border-style:dashed}
+.slot[aria-pressed=true]{background:var(--br);color:#fff;border-color:var(--br)}
+.empty{color:var(--mute);padding:14px 0}
+.f{display:grid;gap:6px;margin-bottom:12px}
+.f label{font-weight:600;font-size:15px}
+input,select,textarea{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px;width:100%}
+.ticket{position:sticky;top:16px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 40px -26px rgb(60 40 20 / .5)}
+.ticket h3{font-size:26px;margin-bottom:14px}
+.tl{display:grid;gap:10px;margin-bottom:16px}
+.tl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.tl span{color:var(--mute)}
+.tl b{text-align:right}
+.go{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--br);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:disabled{background:#cfc4b2;cursor:not-allowed}
+.hint{color:var(--mute);font-size:14px;margin-top:10px}
+.note{background:var(--brs);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
+/* agenda do dia */
+.ag-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.ag-head h2{font-size:clamp(30px,4vw,44px)}
+.ag-tools{display:flex;gap:8px;flex-wrap:wrap}
+.ag-tools input,.ag-tools select{width:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-weight:700;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.dk{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat span{color:var(--mute);font-size:14px}
+.stat b{display:block;font-family:"DM Serif Display";font-weight:400;font-size:30px;line-height:1.1}
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px}
+.col h3{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.col h3 .av{width:30px;height:30px;font-size:16px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.ap{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.ap .h{font-weight:800;font-variant-numeric:tabular-nums}
+.ap .who b{display:block}
+.ap .who span{color:var(--mute);font-size:14px}
+.ap .acts{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.ap .acts button,.ap .acts a{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:36px;padding:0 10px;font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.ap.done .who b{text-decoration:line-through;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag.ok{background:#dcfce7;color:#166534}.tag.no{background:#fee2e2;color:#991b1b}
+dialog{border:0;border-radius:18px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgb(28 25 21 / .5)}
+.cta{background:var(--br);color:#fff;padding:28px max(4vw,16px)}
+.cta>div{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{font-size:28px}
+.cta a{background:#fff;color:var(--br);border-radius:12px;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;font-weight:800;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;z-index:30;display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:0;color:#fbbf8a;font-weight:800}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.ticket{position:static}.cols{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.demo,header.top .tabs,.cta,.ag-tools,.ap .acts,#vBook{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Modelo de demonstração · barbearia, horários e clientes fictícios</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
+<header class="top">
+  <div class="brand"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#1c1915"/><path d="M9 26c4-5 9-5 14-1 5-4 10-4 14 1-5 0-9 3-14 1-5 2-9-1-14-1z" fill="#f5efe4"/></svg><div><b id="bName"></b><small id="bSub"></small></div></div>
+  <div class="tabs" role="tablist" aria-label="Visão">
+    <button role="tab" id="tBook" aria-selected="true" aria-controls="vBook">Agendar</button>
+    <button role="tab" id="tDay" aria-selected="false" aria-controls="vDay">Agenda do dia</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="vBook" role="tabpanel" aria-labelledby="tBook">
+    <div class="grid">
+      <div>
+        <div class="step"><h2><i>1</i>Serviço</h2><div class="svcs" id="svcs"></div></div>
+        <div class="step"><h2><i>2</i>Com quem</h2><div class="pros" id="pros"></div></div>
+        <div class="step"><h2><i>3</i>Dia e horário</h2><div class="days" id="days"></div><div class="book"><div class="slots" id="slots"></div></div></div>
+        <div class="step"><h2><i>4</i>Seus dados</h2>
+          <div class="f"><label for="cName">Seu nome</label><input id="cName" autocomplete="name"></div>
+          <div class="f"><label for="cObs">Alguma observação? (opcional)</label><input id="cObs" placeholder="Ex.: quero manter o tamanho em cima"></div>
+        </div>
+      </div>
+      <aside class="ticket" aria-live="polite">
+        <h3>Seu horário</h3>
+        <div class="tl" id="tl"></div>
+        <button class="go" id="go" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg>Enviar pelo WhatsApp</button>
+        <p class="hint" id="hint">Escolha o serviço, o dia e o horário.</p>
+        <p class="note">A mensagem abre pronta no WhatsApp da barbearia. O horário fica reservado aqui na agenda.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="vDay" role="tabpanel" aria-labelledby="tDay" hidden>
+    <div class="ag-head">
+      <div><p style="color:var(--mute);font-weight:600">Agenda do dia</p><h2 id="agTitle"></h2></div>
+      <div class="ag-tools">
+        <input type="date" id="agDate" aria-label="Dia">
+        <button class="btn dk" id="agAdd">+ Encaixe</button>
+        <button class="btn" id="agPrint">Imprimir</button>
+        <button class="btn" id="agReset">Voltar ao exemplo</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="cols" id="cols"></div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form method="dialog" id="addF">
+    <h3 id="dlgT" style="font-size:26px;margin-bottom:14px">Encaixar cliente</h3>
+    <div class="f"><label for="aName">Nome</label><input id="aName" required></div>
+    <div class="f"><label for="aSvc">Serviço</label><select id="aSvc"></select></div>
+    <div class="f"><label for="aPro">Profissional</label><select id="aPro"></select></div>
+    <div class="f"><label for="aTime">Horário</label><input id="aTime" type="time" step="900" required></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn dk" value="ok" id="aOk">Encaixar</button></div>
+  </form>
+</dialog>
+
+<section class="cta"><div><div><h2>Quer uma agenda assim pro seu negócio?</h2><p style="margin-top:4px;opacity:.9">Barbearia, estúdio, estética ou consultório, com seus serviços, horários e o seu WhatsApp.</p></div><a href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20um%20agendamento%20pelo%20WhatsApp%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um desse</a></div></section>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastU" hidden>Desfazer</button></div>
+
+<script>
+/* ======= CONFIGURAÇÃO: troque aqui para cada cliente ======= */
+const CONFIG={
+  nome:'Barbearia Bigode Fino',
+  sub:'Rua das Acácias, 120 · Vila Nova',
+  whatsapp:'',               /* ex.: '5511999998888'. Vazio = o visitante escolhe o contato (modo demo) */
+  intervalo:15,              /* minutos entre horários */
+  antecedenciaMin:60,        /* não deixa marcar com menos que isso de antecedência */
+  diasAFrente:14,
+  horario:{0:null,1:null,2:['09:00','19:00'],3:['09:00','19:00'],4:['09:00','20:00'],5:['09:00','20:00'],6:['08:00','16:00']}, /* 0 = domingo; null = fechado */
+  almoco:['12:00','13:00'],
+  servicos:[
+    {id:'corte',nome:'Corte',min:40,preco:45},
+    {id:'barba',nome:'Barba com toalha quente',min:30,preco:35},
+    {id:'combo',nome:'Corte + barba',min:70,preco:70},
+    {id:'pezinho',nome:'Pezinho e acabamento',min:15,preco:15},
+    {id:'sobr',nome:'Sobrancelha na navalha',min:15,preco:15},
+    {id:'infantil',nome:'Corte infantil',min:30,preco:35}
+  ],
+  profissionais:[
+    {id:'ze',nome:'Zé',cor:'#9a3412'},
+    {id:'rafa',nome:'Rafa',cor:'#1f5f4a'},
+    {id:'nina',nome:'Nina',cor:'#6d3fa0'}
+  ],
+  mensagem:'Olá! Quero agendar um horário.\n\nServiço: {servico} ({duracao})\nCom: {profissional}\nDia: {dia}, às {hora}\nValor: {preco}\nNome: {cliente}{obs}'
+};
+/* =========================================================== */
+{
+const $=id=>document.getElementById(id);
+const KEY='agenda-demo-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dur=m=>m>=60?`${Math.floor(m/60)}h${m%60?String(m%60).padStart(2,'0'):''}`:`${m} min`;
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const toHM=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const svc=id=>CONFIG.servicos.find(s=>s.id===id);
+const pro=id=>CONFIG.profissionais.find(p=>p.id===id);
+$('bName').textContent=CONFIG.nome;$('bSub').textContent=CONFIG.sub;
+
+/* demo bookings: generated around today so the page never looks empty */
+function demoBookings(){
+  const names=['Carlos','Pedro H.','Marcos','Lucas','Diego','André','Bruno','Thiago','Felipe','Gustavo','Rodrigo','Vítor','Caio','Renan','Igor','Mateus'];
+  const out=[];let n=0,seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let i=0;i<CONFIG.diasAFrente;i++){const d=new Date();d.setDate(d.getDate()+i);const h=CONFIG.horario[d.getDay()];if(!h)continue;
+    CONFIG.profissionais.forEach(p=>{let t=toMin(h[0])+15*Math.floor(rnd()*4);const end=toMin(h[1]);
+      while(t<end-30){const s=CONFIG.servicos[Math.floor(rnd()*CONFIG.servicos.length)];
+        if(rnd()<(i===0?.62:.42)&&fits(out,dkey(d),p.id,t,s.min,h))out.push({id:'d'+(n++),dia:dkey(d),hora:toHM(t),pro:p.id,svc:s.id,nome:names[Math.floor(rnd()*names.length)],st:''});
+        t+=s.min+15*Math.floor(rnd()*3)}})}
+  return out}
+function fits(list,dia,p,start,len,h){const end=start+len;if(end>toMin(h[1]))return false;
+  if(CONFIG.almoco&&start<toMin(CONFIG.almoco[1])&&end>toMin(CONFIG.almoco[0]))return false;
+  return !list.some(b=>b.dia===dia&&b.pro===p&&b.st!=='cancelado'&&start<toMin(b.hora)+svc(b.svc).min&&end>toMin(b.hora))}
+
+let books;try{books=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){books=null}
+if(!Array.isArray(books))books=demoBookings();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(books))}catch(e){}};
+
+const sel={svc:null,pro:'qualquer',dia:null,hora:null};
+
+/* ---------- booking view ---------- */
+function renderSvcs(){$('svcs').innerHTML=CONFIG.servicos.map(s=>`<button class="opt" data-svc="${s.id}" aria-pressed="${sel.svc===s.id}"><b>${esc(s.nome)}</b><span>${dur(s.min)} · <span class="pr">${brl(s.preco)}</span></span></button>`).join('')}
+function av(p,size){return `<span class="av" style="background:${p.cor}">${esc(p.nome[0])}</span>`}
+function renderPros(){$('pros').innerHTML=`<button class="pro" data-pro="qualquer" aria-pressed="${sel.pro==='qualquer'}"><span class="av" style="background:var(--gold)">★</span>Quem estiver livre</button>`+CONFIG.profissionais.map(p=>`<button class="pro" data-pro="${p.id}" aria-pressed="${sel.pro===p.id}">${av(p)}${esc(p.nome)}</button>`).join('')}
+function freeSlots(diaK,proId,len){
+  const d=fromKey(diaK),h=CONFIG.horario[d.getDay()];if(!h)return[];
+  const now=new Date(),isToday=diaK===dkey(now),minNow=now.getHours()*60+now.getMinutes()+CONFIG.antecedenciaMin;
+  const res=[];for(let t=toMin(h[0]);t+len<=toMin(h[1]);t+=CONFIG.intervalo){
+    if(isToday&&t<minNow)continue;
+    const ps=proId==='qualquer'?CONFIG.profissionais.map(p=>p.id):[proId];
+    const freeP=ps.find(p=>fits(books,diaK,p,t,len,h));
+    res.push({t,free:!!freeP,pro:freeP||null});
+  }return res}
+function renderDays(){
+  const out=[];for(let i=0;i<CONFIG.diasAFrente;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dkey(d),open=!!CONFIG.horario[d.getDay()];
+    const any=open&&(!sel.svc||freeSlots(k,sel.pro,svc(sel.svc).min).some(s=>s.free));
+    out.push(`<button class="day" data-dia="${k}" aria-pressed="${sel.dia===k}" ${open&&any?'':'disabled'} aria-label="${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}${open?(any?'':', lotado'):', fechado'}"><small>${i===0?'hoje':i===1?'amanhã':d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</small></button>`)}
+  $('days').innerHTML=out.join('');
+}
+function renderSlots(){
+  if(!sel.svc){$('slots').innerHTML='<p class="empty">Escolha um serviço para ver os horários.</p>';return}
+  if(!sel.dia){$('slots').innerHTML='<p class="empty">Escolha o dia.</p>';return}
+  const s=freeSlots(sel.dia,sel.pro,svc(sel.svc).min);
+  $('slots').innerHTML=s.length?s.map(x=>`<button class="slot" data-hora="${toHM(x.t)}" data-p="${x.pro||''}" ${x.free?'':'disabled'} aria-pressed="${sel.hora===toHM(x.t)}" aria-label="${toHM(x.t)}${x.free?'':' ocupado'}">${toHM(x.t)}</button>`).join(''):'<p class="empty">Sem horários neste dia.</p>';
+}
+function resolvedPro(){if(sel.pro!=='qualquer')return sel.pro;const b=$('slots').querySelector(`[data-hora="${sel.hora}"]`);return b?b.dataset.p:null}
+function renderTicket(){
+  const s=sel.svc&&svc(sel.svc),p=sel.hora&&pro(resolvedPro());
+  const d=sel.dia&&fromKey(sel.dia);
+  $('tl').innerHTML=`<div><span>Serviço</span><b>${s?esc(s.nome):'—'}</b></div><div><span>Duração</span><b>${s?dur(s.min):'—'}</b></div><div><span>Profissional</span><b>${p?esc(p.nome):sel.pro==='qualquer'?'Quem estiver livre':esc(pro(sel.pro).nome)}</b></div><div><span>Quando</span><b>${d?d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}):'—'}${sel.hora?' · '+sel.hora:''}</b></div><div><span>Valor</span><b>${s?brl(s.preco):'—'}</b></div>`;
+  const ok=s&&sel.dia&&sel.hora&&$('cName').value.trim();
+  $('go').disabled=!ok;
+  $('hint').textContent=ok?'Tudo certo. Confira e envie.':!s?'Escolha o serviço.':!sel.dia?'Escolha o dia.':!sel.hora?'Escolha um horário livre.':'Coloque seu nome.';
+}
+function renderBook(){renderSvcs();renderPros();renderDays();renderSlots();renderTicket()}
+$('vBook').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.svc){sel.svc=b.dataset.svc;sel.hora=null}
+  else if(b.dataset.pro){sel.pro=b.dataset.pro;sel.hora=null}
+  else if(b.dataset.dia){sel.dia=b.dataset.dia;sel.hora=null}
+  else if(b.dataset.hora){sel.hora=b.dataset.hora;renderSlots();renderTicket();return}
+  else return;
+  if(sel.dia&&sel.svc&&!freeSlots(sel.dia,sel.pro,svc(sel.svc).min).some(s=>s.free))sel.dia=null;
+  renderBook()});
+$('cName').addEventListener('input',renderTicket);
+$('go').onclick=()=>{
+  const s=svc(sel.svc),pid=resolvedPro(),p=pro(pid),d=fromKey(sel.dia),nome=$('cName').value.trim(),obs=$('cObs').value.trim();
+  if(!p)return;
+  const msg=CONFIG.mensagem.replace('{servico}',s.nome).replace('{duracao}',dur(s.min)).replace('{profissional}',p.nome).replace('{dia}',d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})).replace('{hora}',sel.hora).replace('{preco}',brl(s.preco)).replace('{cliente}',nome).replace('{obs}',obs?`\nObs.: ${obs}`:'');
+  const b={id:'c'+Date.now(),dia:sel.dia,hora:sel.hora,pro:pid,svc:s.id,nome,obs,st:'',novo:true};books.push(b);save();
+  const a=document.createElement('a');a.href=`https://wa.me/${CONFIG.whatsapp}?text=`+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  toast(`Reservado: ${p.nome}, ${sel.hora}. Veja na agenda do dia.`,()=>{books=books.filter(x=>x!==b);save();renderBook();renderDay()});
+  sel.hora=null;renderBook();renderDay();
+};
+
+/* ---------- day view ---------- */
+$('agDate').value=dkey(new Date());
+function renderDay(){
+  const k=$('agDate').value||dkey(new Date()),d=fromKey(k);
+  $('agTitle').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const day=books.filter(b=>b.dia===k&&b.st!=='cancelado').sort((a,b)=>a.hora.localeCompare(b.hora));
+  const total=day.reduce((s,b)=>s+svc(b.svc).preco,0),done=day.filter(b=>b.st==='feito');
+  const h=CONFIG.horario[d.getDay()];
+  const cap=h?CONFIG.profissionais.length*(toMin(h[1])-toMin(h[0])-(CONFIG.almoco?toMin(CONFIG.almoco[1])-toMin(CONFIG.almoco[0]):0)):0;
+  const used=day.reduce((s,b)=>s+svc(b.svc).min,0);
+  $('stats').innerHTML=`<div class="stat"><span>Atendimentos</span><b>${day.length}</b></div><div class="stat"><span>Já atendidos</span><b>${done.length}</b></div><div class="stat"><span>Previsto no dia</span><b>${brl(total)}</b></div><div class="stat"><span>Agenda ocupada</span><b>${cap?Math.round(used/cap*100):0}%</b></div>`;
+  $('cols').style.setProperty('--n',CONFIG.profissionais.length);
+  $('cols').innerHTML=!h?'<p class="empty">A barbearia não abre neste dia.</p>':CONFIG.profissionais.map(p=>{const l=day.filter(b=>b.pro===p.id);
+    return `<div class="col"><h3><span class="av" style="background:${p.cor}">${esc(p.nome[0])}</span>${esc(p.nome)} <small style="font:600 14px Inter;color:var(--mute)">${l.length} hoje</small></h3>${l.length?l.map(b=>{const s=svc(b.svc);return `<div class="ap ${b.st==='feito'?'done':''}"><span class="h">${b.hora}</span><div class="who"><b>${esc(b.nome)}${b.novo?'<span class="tag ok">novo</span>':''}${b.st==='faltou'?'<span class="tag no">faltou</span>':''}</b><span>${esc(s.nome)} · ${dur(s.min)} · ${brl(s.preco)}${b.obs?' · '+esc(b.obs):''}</span></div><div class="acts">${b.st?`<button data-st="" data-id="${b.id}">Desfazer</button>`:`<button data-st="feito" data-id="${b.id}">Atendido</button><button data-st="faltou" data-id="${b.id}">Faltou</button><button data-st="cancelado" data-id="${b.id}">Cancelar</button>`}</div></div>`}).join(''):'<p class="empty">Nenhum horário marcado.</p>'}</div>`}).join('');
+}
+$('cols').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const x=books.find(y=>y.id===b.dataset.id);if(!x)return;const prev=x.st;x.st=b.dataset.st;save();renderDay();renderBook();
+  if(x.st==='cancelado')toast(`Horário de ${x.nome} cancelado e liberado.`,()=>{x.st=prev;save();renderDay();renderBook()})});
+$('agDate').onchange=renderDay;
+$('agPrint').onclick=()=>window.print();
+$('agReset').onclick=()=>{const old=books;books=demoBookings();save();renderDay();renderBook();toast('Agenda voltou ao exemplo.',()=>{books=old;save();renderDay();renderBook()})};
+$('aSvc').innerHTML=CONFIG.servicos.map(s=>`<option value="${s.id}">${esc(s.nome)} (${dur(s.min)})</option>`).join('');
+$('aPro').innerHTML=CONFIG.profissionais.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('');
+$('agAdd').onclick=()=>{$('addF').reset();$('aTime').value='';$('dlg').showModal();$('aName').focus()};
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;const nome=$('aName').value.trim(),t=$('aTime').value;if(!nome||!t)return;
+  const k=$('agDate').value,h=CONFIG.horario[fromKey(k).getDay()];
+  if(h&&!fits(books,k,$('aPro').value,toMin(t),svc($('aSvc').value).min,[ '00:00','23:59']))toast('Atenção: esse horário bate com outro atendimento.');
+  books.push({id:'e'+Date.now(),dia:k,hora:t,pro:$('aPro').value,svc:$('aSvc').value,nome,st:''});save();renderDay();renderBook()});
+
+/* ---------- tabs, toast ---------- */
+function tab(day){$('tBook').setAttribute('aria-selected',!day);$('tDay').setAttribute('aria-selected',day);$('vBook').hidden=day;$('vDay').hidden=!day;if(day)renderDay()}
+$('tBook').onclick=()=>tab(false);$('tDay').onclick=()=>tab(true);
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const d=$('tBook').getAttribute('aria-selected')==='true';tab(d);(d?$('tDay'):$('tBook')).focus()}});
+let undoFn=null;
+function toast(t,undo){$('toastT').textContent=t;undoFn=undo||null;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,5000)}
+$('toastU').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true};
+
+/* start with a sensible pick so the page shows something */
+sel.svc='corte';const firstOpen=[...Array(CONFIG.diasAFrente).keys()].map(i=>{const d=new Date();d.setDate(d.getDate()+i);return dkey(d)}).find(k=>freeSlots(k,'qualquer',40).some(s=>s.free));sel.dia=firstOpen||null;
+renderBook();renderDay();
+}
+</script>
+</body>
+</html>
