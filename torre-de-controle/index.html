@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torre de Controle · case</title>
+<meta name="claude:search" content="Estudo de caso da Torre de Controle, ferramenta web de triagem diária de chamados de entrega numa operação de e-commerce. Mostra o problema, o processo mapeado, como funciona para colaborador e supervisor, as decisões, os resultados em medição e uma demonstração com dados fictícios. Visual escuro em roxo e rosa, com prints da demo e um mapa do fluxo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work case study, plain and exact, in the F.U.G brand
+   IDEA an operations board: the daily flow drawn as a line of stations, then the screens that run it
+   PICTURE the five-station flow from tickets to annotations, with the tool sitting in the middle
+   COLOUR F.U.G night #0c0816, purple #9333ea, pink #ec4899, lilac ink; status colours only inside the flow
+   TYPE Inter 900 display + Inter text
+   LAYOUT laptop: title band with demo button, flow full width, then two-column sections; phone: one column */
+:root{color-scheme:dark;--bg:#0c0816;--bg2:#140e22;--card:#1b1430;--line:#2e2449;--ink:#f4efff;--mute:#b7accf;--pu:#9333ea;--pk:#ec4899;--pul:#c084fc;--ok:#4ade80;--warn:#fbbf24}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(36px,5.5vw,60px);font-weight:900}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:900;margin-bottom:18px}
+h3{font-size:20px;font-weight:800;margin-bottom:8px}
+p{margin:0 0 12px}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:var(--pul);transform:translateY(-1px)}
+.btn:focus-visible{outline:2px solid var(--pk);outline-offset:3px}
+.btn.main{background:var(--pk);border-color:var(--pk);color:#1a0612}
+nav.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.12em;text-decoration:none;font-size:18px}
+.logo svg{width:38px;height:38px}
+nav.top .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.top .links a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}
+nav.top .links a:hover{color:var(--ink);background:var(--card)}
+.hero{background:var(--pu);color:#fff}
+.hero .head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero .kind{font-weight:700;margin-bottom:12px;opacity:.9}
+.hero .one{font-size:19px;margin-top:16px;max-width:52ch}
+.hero .side{display:grid;gap:14px}
+.hero .note{font-size:14px;background:rgb(0 0 0 / .22);border-radius:12px;padding:10px 14px;margin:0}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.hero .acts .btn:not(.main){background:rgb(255 255 255 / .12);border-color:rgb(255 255 255 / .35);color:#fff}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:clamp(32px,4vw,52px);list-style:none;padding:0;position:relative}
+.flow li{position:relative;padding:58px 14px 0 0;margin:0}
+.flow li::before{content:"";position:absolute;left:0;right:0;top:20px;height:6px;background:rgb(255 255 255 / .35)}
+.flow li:first-child::before{left:20px}
+.flow li:last-child::before{right:auto;width:20px}
+.flow .dot{position:absolute;left:0;top:4px;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--pu);display:grid;place-items:center;font-weight:900;font-size:15px;z-index:1}
+.flow .tool .dot{background:var(--pk);color:#1a0612}
+.flow b{display:block;font-size:17px;line-height:1.25;margin-bottom:4px}
+.flow span{font-size:14px;opacity:.88;display:block}
+.flow .tool b::after{content:" · Torre de Controle";color:#ffd1ea;font-weight:700}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.goal{border-left:4px solid var(--pk);padding-left:16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.rules div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.rules b{display:block;margin-bottom:2px}
+.rules small{color:var(--mute);font-size:14px}
+.shot{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.cap{font-size:14px;color:var(--mute);margin-top:10px}
+.cols{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.cols span{font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);white-space:nowrap}
+.cols span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c)}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,48px);align-items:start;padding-block:28px;border-top:1px solid var(--line)}
+.how:first-of-type{border-top:0}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.dec .panel h3{font-size:18px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.res .panel{display:flex;flex-direction:column;gap:6px}
+.res .v{font-size:clamp(24px,2.6vw,30px);font-weight:900;color:var(--pul)}
+.ai{background:var(--bg2)}
+.ai .grid2{align-items:center}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;margin:0}
+.who dt{font-weight:800;color:var(--pk)}
+.who dd{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.cta{background:var(--pk);color:#1a0612}
+.cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;flex-wrap:wrap}
+.cta .btn{background:#1a0612;color:#fff;border-color:#1a0612}
+.cta .btn.alt{background:#fff;color:#1a0612;border-color:#fff}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.flow li{padding:0 0 22px 56px;min-height:60px}.flow li::before,.flow li:first-child::before,.flow li:last-child::before{left:16px;right:auto;top:0;bottom:0;width:6px;height:auto}.flow li:first-child::before{top:20px}.flow li:last-child::before{bottom:auto;height:20px}.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero .head,.grid2,.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav.top .links{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9333ea"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+    <clipPath id="fc"><rect x="0" y="31" width="64" height="33"/></clipPath>
+    <symbol id="mark" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="16" fill="#0c0816" stroke="#2e2449"/><path d="M19 12C22 13 23 15 23 19V47C23 50 21.5 51.5 18.5 52.5H32.5C30 51.5 29.5 50 29.5 47V36H39C41 36 42.5 36.8 43.5 38.6V28.6C42.5 30.4 41 31 39 31H29.5V19H40.5C43.5 19 45.5 20.5 47 23.5L48 12H19Z" fill="url(#g)" stroke="#0c0816" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/><g clip-path="url(#fc)" fill="none"><ellipse cx="32" cy="34" rx="24" ry="7.8" transform="rotate(-20 32 34)" stroke="#0c0816" stroke-width="7"/><ellipse cx="32" cy="34" rx="24" ry="7.8" transform="rotate(-20 32 34)" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/></g></symbol>
+  </defs>
+</svg>
+
+<nav class="top" aria-label="Principal">
+  <div class="wrap">
+    <a class="logo" href="../"><svg aria-hidden="true"><use href="#mark"/></svg>F.U.G</a>
+    <div class="links">
+      <a href="#problema">Problema</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#resultados">Resultados</a>
+      <a href="demo.html">Demonstração</a>
+      <a href="../#contato">Contato</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="kind">Case · operação de e-commerce farmacêutico</p>
+        <h1>Torre de Controle</h1>
+        <p class="one">Ferramenta web que padroniza a triagem diária de chamados de entrega, mostra o que pode ir pro roteirizador e dá à supervisão uma visão por área, por motivo e por colaborador.</p>
+      </div>
+      <div class="side">
+        <div class="acts">
+          <a class="btn main" href="demo.html">Abrir demonstração</a>
+          <a class="btn" href="#como-funciona">Ver como funciona</a>
+        </div>
+        <p class="note">A demonstração usa só dados fictícios. Nomes de sistemas e parceiros foram trocados por termos genéricos.</p>
+      </div>
+    </div>
+    <ol class="flow" aria-label="Fluxo diário mapeado">
+      <li><i class="dot">1</i><b>Exportação dos chamados</b><span>Base do sistema de chamados</span></li>
+      <li><i class="dot">2</i><b>Relatório de pedidos</b><span>Status e prazo vindos do OMS</span></li>
+      <li class="tool"><i class="dot">3</i><b>Triagem</b><span>O que sobe, o que volta, o que espera</span></li>
+      <li><i class="dot">4</i><b>Roteirizador</b><span>Subida em massa no TMS e planilha de retorno</span></li>
+      <li><i class="dot">5</i><b>Anotação no OMS</b><span>Texto pronto por transportadora</span></li>
+    </ol>
+  </div>
+</header>
+
+<main>
+<section class="band" id="problema">
+  <div class="wrap grid2">
+    <div>
+      <h2>Cada pessoa triava de um jeito</h2>
+      <p>Todo dia a equipe recebe bases de chamados sobre pedidos com problema de entrega. Sem uma regra comum, cada colaborador decidia sozinho o que tratar, o que devolver e o que esperar.</p>
+      <ul>
+        <li>Pedidos reenviados várias vezes (rechamadas).</li>
+        <li>Erros de abertura que voltavam sem registro.</li>
+        <li>Nenhuma visão consolidada para a supervisão.</li>
+        <li>As bases se perdiam, então não dava para provar padrões de erro.</li>
+      </ul>
+    </div>
+    <div class="panel goal">
+      <h3>Objetivo</h3>
+      <p>Não criar um jeito novo de trabalhar, e sim <strong>padronizar</strong> o que já existia.</p>
+      <ul>
+        <li>Diminuir rechamadas.</li>
+        <li>Dar visibilidade de erros e acertos, pedido a pedido.</li>
+        <li>Aceitar algum tempo a mais por base, compensado pela automação das partes manuais.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--bg2)">
+  <div class="wrap">
+    <h2>O que eu fiz</h2>
+    <div class="grid2">
+      <div>
+        <p>Mapeei o processo real de ponta a ponta, da exportação dos chamados até a anotação de cada pedido no sistema de pedidos, e transformei o conhecimento informal da equipe em regras escritas e editáveis.</p>
+        <p>Depois construí a ferramenta e validei com bases reais antes de entregar, com testes automatizados em navegador headless.</p>
+      </div>
+      <div class="rules">
+        <div><b>Status tratáveis</b><small>Lista de quais status podem seguir.</small></div>
+        <div><b>Prazo</b><small>Atrasado trata; vence hoje só depois do horário de corte configurável; vence depois não trata.</small></div>
+        <div><b>Perguntas obrigatórias</b><small>O que todo chamado precisa responder.</small></div>
+        <div><b>Erros de abertura</b><small>Motivos padronizados para devolver à área.</small></div>
+        <div><b>Limite de reenvios</b><small>Quantas vezes um pedido pode voltar.</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="como-funciona">
+  <div class="wrap">
+    <h2>Como funciona</h2>
+
+    <div class="how">
+      <div>
+        <h3>Colaborador</h3>
+        <p>Arrasta os arquivos do dia e a ferramenta separa os pedidos em colunas:</p>
+        <div class="cols">
+          <span style="--c:#3b5bdb">Pronto pra tratar</span>
+          <span style="--c:#f59f00">A verificar</span>
+          <span style="--c:#e03131">Erro de abertura</span>
+          <span style="--c:#868e96">Não tratar agora</span>
+          <span style="--c:#1c7ed6">Troca de endereço</span>
+        </div>
+        <ul>
+          <li>Um clique copia a lista para o roteirizador.</li>
+          <li>Depois do roteirizador, agrupa por transportadora e gera o texto de anotação pronto para colar.</li>
+          <li>Casos especiais podem ser movidos à mão, com registro do motivo original.</li>
+        </ul>
+      </div>
+      <figure style="margin:0"><div class="shot"><img src="colaborador.jpg" alt="Lista de pedidos da demonstração com filtros por status, prazo e histórico, e a situação de cada pedido"></div><figcaption class="cap">Visão do colaborador, com dados fictícios.</figcaption></figure>
+    </div>
+
+    <div class="how">
+      <div>
+        <h3>Supervisor</h3>
+        <p>Junta os pacotes diários da equipe e mostra:</p>
+        <ul>
+          <li>Erros de abertura por área e por motivo.</li>
+          <li>Pedidos que voltaram em outro chamado.</li>
+          <li>Aceite por transportadora.</li>
+          <li>Pedidos fora do procedimento.</li>
+          <li>Uma ficha por colaborador.</li>
+        </ul>
+      </div>
+      <figure style="margin:0"><div class="shot"><img src="supervisor.jpg" alt="Painel do supervisor na demonstração com totais, erros de abertura por área e por motivo"></div><figcaption class="cap">Visão do supervisor, com dados fictícios.</figcaption></figure>
+    </div>
+
+    <div class="how">
+      <div>
+        <h3>Exportação</h3>
+        <p>Uma planilha com todas as categorias lado a lado, títulos coloridos, subcategorias com e sem anotação, e destaque para pedidos já reenviados.</p>
+      </div>
+      <div>
+        <h3>Teste A/B de processo</h3>
+        <p>Dois modos de trabalho, "Rápido" e "Qualidade", rodando em paralelo com métricas comparáveis, para decidir com dados qual vira o padrão.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--bg2)">
+  <div class="wrap">
+    <h2>Decisões que fizeram diferença</h2>
+    <div class="dec">
+      <div class="panel"><h3>Nenhum dado sai da máquina</h3><p class="mute">Roda 100% no navegador, sem servidor. Dados sensíveis do cliente (nome, documento, endereço e texto livre) nunca são lidos nem guardados.</p></div>
+      <div class="panel"><h3>Histórico automático</h3><p class="mute">15 dias para o colaborador e 90 para o supervisor, porque as bases se perdiam.</p></div>
+      <div class="panel"><h3>A ferramenta aponta, a pessoa decide</h3><p class="mute">Pergunta em branco ou duplicidade viram aviso para análise humana, nunca exclusão automática.</p></div>
+      <div class="panel"><h3>Acesso de supervisor separado</h3><p class="mute">Protegido na versão de uso. Na demonstração, fica aberto.</p></div>
+      <div class="panel"><h3>Feita para o dia a dia</h3><p class="mute">Tema claro e escuro e layout responsivo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="resultados">
+  <div class="wrap">
+    <h2>Resultados</h2>
+    <p class="mute" style="max-width:60ch">Em medição: o teste A/B entre os dois modos de trabalho está em andamento. Os números entram aqui quando a medição fechar.</p>
+    <div class="res">
+      <div class="panel"><span class="mute">Tempo médio por base</span><span class="v">Em medição</span></div>
+      <div class="panel"><span class="mute">Rechamadas</span><span class="v">Em medição</span></div>
+      <div class="panel"><span class="mute">Erros de abertura devolvidos às áreas, por semana</span><span class="v">Em medição</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--bg2)">
+  <div class="wrap grid2">
+    <div>
+      <h2>Aprendizados</h2>
+      <ul>
+        <li>Padronizar exige escrever a regra antes de automatizar.</li>
+        <li>Ferramenta boa não decide tudo sozinha: ela aponta, e a pessoa confirma.</li>
+        <li>Medir dois processos em paralelo é melhor do que discutir opinião.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Como foi construída</h2>
+      <dl class="who">
+        <dt>Eu</dt><dd>Desenhei o processo, escrevi as regras e conduzi os testes com bases reais.</dd>
+        <dt>IA</dt><dd>O código foi construído com apoio do Claude. Isso me deixou focar no que mais importa: entender a operação e validar cada regra.</dd>
+      </dl>
+      <div class="tags" style="margin-top:18px"><span>HTML, CSS e JavaScript</span><span>Arquivo único</span><span>Excel no navegador (SheetJS)</span><span>Armazenamento local</span><span>Testes com Playwright</span><span>Claude</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap">
+    <div>
+      <h2 style="margin-bottom:8px">Teste a ferramenta</h2>
+      <p style="margin:0">Abre direto no navegador, já com exemplo nas visões de colaborador e supervisor. Dados fictícios.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" href="demo.html">Abrir demonstração</a>
+      <a class="btn alt" href="../">Voltar ao portfólio</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 F.U.G · Gabriel Henrique Souza Lima</span>
+    <a href="../#contato">Contato</a>
+  </div>
+</footer>
+</body>
+</html>

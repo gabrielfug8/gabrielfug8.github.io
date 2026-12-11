@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>F.U.G Portfólio</title>
-<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra os projetos F.U.G (organizador de coleções e radar de preços) e Fichário da Facul (agenda e caderno de estudos), os serviços oferecidos, como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
+<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra os projetos Torre de Controle (triagem de chamados de entrega), F.U.G (organizador de coleções e radar de preços), Fichário da Facul (agenda e caderno de estudos) e um robô de parciais horárias, os serviços oferecidos, como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -76,6 +76,13 @@ nav.top .links a:hover{color:var(--ink);background:var(--card)}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .tags span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn:not(.main){background:var(--card)}
+.mini{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:12px;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--bg2)}
+.mini h3{font-size:clamp(22px,2.4vw,28px);font-weight:900;margin-bottom:10px}
+.mini .kind{display:inline-block;font-size:14px;font-weight:700;color:var(--pk);margin-bottom:8px}
+.mini .prob{color:var(--mute);margin-bottom:12px}
+.mini-pic{width:100%;height:auto}
+@media(max-width:760px){.mini{grid-template-columns:minmax(0,1fr)}.mini-pic{max-width:320px}}
 .serv{background:var(--bg2)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:10px}
@@ -155,8 +162,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
   <div class="wrap">
     <div class="sec-head">
       <h2>Projetos no ar</h2>
-      <p class="mute">Ferramentas que eu criei para problemas reais e uso no dia a dia. Pode abrir e testar.</p>
+      <p class="mute">Ferramentas que eu criei para problemas reais, no trabalho e no dia a dia. Pode abrir e testar.</p>
     </div>
+
+    <article class="proj">
+      <div class="shot"><img src="torre-de-controle/colaborador.jpg" alt="Demonstração da Torre de Controle com a lista de pedidos fictícios separada por situação"></div>
+      <div>
+        <span class="kind">Case em destaque · ferramenta interna</span>
+        <h3>Torre de Controle</h3>
+        <p class="prob">Numa operação de e-commerce farmacêutico, cada pessoa triava os chamados de entrega de um jeito. Resultado: pedidos reenviados várias vezes, erros de abertura sem registro e nenhuma visão para a supervisão.</p>
+        <ul>
+          <li>Mapeei o processo e escrevi as regras de triagem, que agora são editáveis</li>
+          <li>Separa os pedidos em colunas e copia a lista pro roteirizador com um clique</li>
+          <li>Gera a anotação de cada pedido por transportadora, pronta pra colar</li>
+          <li>Painel do supervisor com erros por área, por motivo e por colaborador</li>
+          <li>Roda só no navegador: nenhum dado sai da máquina</li>
+        </ul>
+        <div class="tags"><span>JavaScript</span><span>SheetJS</span><span>Playwright</span><span>Feito com apoio de IA</span></div>
+        <div class="acts"><a class="btn main" href="torre-de-controle/">Ler o case</a><a class="btn" href="torre-de-controle/demo.html">Abrir demonstração</a></div>
+        <p class="mute" style="font-size:14px;margin-top:12px">A demonstração usa dados fictícios.</p>
+      </div>
+    </article>
 
     <article class="proj">
       <div class="shot"><img src="fug.jpg" alt="Tela de entrada do F.U.G, com criação de conta"></div>
@@ -193,6 +219,24 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
         <div class="acts"><a class="btn main" href="fichario/">Abrir o fichário</a></div>
       </div>
     </article>
+
+    <div class="mini">
+      <svg viewBox="0 0 240 150" aria-hidden="true" class="mini-pic">
+        <rect x="6" y="14" width="70" height="46" rx="6" fill="#1b1430" stroke="#2e2449"/><rect x="14" y="40" width="8" height="14" rx="2" fill="#c084fc"/><rect x="26" y="30" width="8" height="24" rx="2" fill="#9333ea"/><rect x="38" y="36" width="8" height="18" rx="2" fill="#ec4899"/><rect x="14" y="22" width="40" height="4" rx="2" fill="#2e2449"/>
+        <rect x="6" y="72" width="70" height="46" rx="6" fill="#1b1430" stroke="#2e2449"/><path d="M14 108 30 94 42 100 66 82" fill="none" stroke="#ec4899" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="80" width="30" height="4" rx="2" fill="#2e2449"/>
+        <path d="M84 37h26M84 95h26" stroke="#2e2449" stroke-width="3"/><path d="M110 37v58" stroke="#2e2449" stroke-width="3"/><path d="M110 66h18" stroke="#c084fc" stroke-width="3"/><path d="m124 60 8 6-8 6" fill="none" stroke="#c084fc" stroke-width="3"/>
+        <rect x="138" y="20" width="96" height="92" rx="8" fill="#9333ea"/><rect x="146" y="40" width="38" height="28" rx="4" fill="#1b1430"/><rect x="188" y="40" width="38" height="28" rx="4" fill="#1b1430"/><rect x="146" y="72" width="80" height="30" rx="4" fill="#1b1430"/><rect x="146" y="28" width="44" height="5" rx="2.5" fill="#fff"/>
+        <circle cx="216" cy="124" r="18" fill="#ec4899"/><path d="M216 114v10l7 5" fill="none" stroke="#1a0612" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <span class="kind">Automação · em uso e em ajustes</span>
+        <h3>Robô de parciais horárias</h3>
+        <p class="prob">Toda hora alguém parava para abrir vários painéis, tirar prints, montar e mandar a parcial, e era fácil esquecer ou atrasar. O robô em Python faz isso sozinho: na hora marcada, captura os painéis com navegador automatizado e sessão salva, junta tudo numa imagem só organizada por data e hora, avisa no Windows e deixa um botão "copiar parcial" pronto pra colar no chat da equipe.</p>
+        <p class="prob">Ele é semiautomático de propósito: o robô prepara, mas quem publica é a pessoa. Nada é postado sozinho nos canais da empresa.</p>
+        <div class="tags" style="margin-bottom:0"><span>Python</span><span>Playwright</span><span>Pillow</span><span>Agendador do Windows</span><span>Feito com apoio de IA</span></div>
+        <p class="mute" style="font-size:14px;margin:10px 0 0">A ilustração é genérica; os painéis reais não são mostrados.</p>
+      </div>
+    </div>
   </div>
 </section>
 
