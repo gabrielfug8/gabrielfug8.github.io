@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>F.U.G Portfólio</title>
-<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra os projetos Torre de Controle (triagem de chamados de entrega), F.U.G (organizador de coleções e radar de preços), Fichário da Facul (agenda e caderno de estudos) e um robô de parciais horárias, os serviços oferecidos, como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
+<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra modelos prontos para pequenos negócios (cardápio com pedido no WhatsApp, calculadora de preço e caixa do MEI) e os projetos Torre de Controle (triagem de chamados de entrega), F.U.G (organizador de coleções e radar de preços), Fichário da Facul (agenda e caderno de estudos) e um robô de parciais horárias, os serviços oferecidos, como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -83,7 +83,21 @@ nav.top .links a:hover{color:var(--ink);background:var(--card)}
 .mini .prob{color:var(--mute);margin-bottom:12px}
 .mini-pic{width:100%;height:auto}
 @media(max-width:760px){.mini{grid-template-columns:minmax(0,1fr)}.mini-pic{max-width:320px}}
-.serv{background:var(--bg2)}
+.models{background:var(--bg2)}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.model{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.mshot{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:6px}
+.mshot img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform .3s}
+.mshot:hover img{transform:scale(1.03)}
+.model .kind{font-size:14px;font-weight:700;color:var(--pk)}
+.model h3{font-size:22px;font-weight:900}
+.model .for{font-size:14px;color:var(--pul);font-weight:600;margin-top:auto}
+.model .acts{display:flex;gap:8px;flex-wrap:wrap}
+.model .btn{min-height:44px;padding:8px 14px;font-size:15px}
+@media(max-width:980px){.mgrid{grid-template-columns:minmax(0,1fr)}.model{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:20px}.mshot{grid-row:1/7}}
+@media(max-width:640px){.model{display:flex}}
+.serv{background:var(--bg)}
+#como-funciona{background:var(--bg2)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:10px}
 .card svg{width:44px;height:44px;margin-bottom:6px}
@@ -131,6 +145,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
     <a class="logo" href="#topo"><svg aria-hidden="true"><use href="#mark"/></svg>F.U.G</a>
     <div class="links">
       <a href="#projetos">Projetos</a>
+      <a href="#modelos">Modelos</a>
       <a href="#servicos">Serviços</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#contato">Contato</a>
@@ -236,6 +251,41 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
         <div class="tags" style="margin-bottom:0"><span>Python</span><span>Playwright</span><span>Pillow</span><span>Agendador do Windows</span><span>Feito com apoio de IA</span></div>
         <p class="mute" style="font-size:14px;margin:10px 0 0">A ilustração é genérica; os painéis reais não são mostrados.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="band models" id="modelos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Modelos prontos pro seu negócio</h2>
+      <p class="mute">Ferramentas que já funcionam. Eu adapto com a sua marca, seus produtos e seus números, então fica pronto bem mais rápido do que começar do zero.</p>
+    </div>
+    <div class="mgrid">
+      <article class="model">
+        <a class="mshot" href="modelos/cardapio/"><img src="modelos/cardapio.jpg" alt="Cardápio da Doceria Açúcar & Cia, com doces ilustrados e o pedido ao lado"></a>
+        <span class="kind">Vender mais</span>
+        <h3>Cardápio com pedido no WhatsApp</h3>
+        <p class="mute">O cliente escolhe, monta o carrinho e o pedido chega no seu WhatsApp com nome, endereço, pagamento e total. Sem mensalidade de aplicativo.</p>
+        <p class="for">Para lanchonetes, docerias, açaí e lojas pequenas</p>
+        <div class="acts"><a class="btn main" href="modelos/cardapio/">Testar o modelo</a><a class="btn" href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20um%20card%C3%A1pio%20com%20pedido%20no%20WhatsApp." target="_blank" rel="noopener">Quero um desse</a></div>
+      </article>
+      <article class="model">
+        <a class="mshot" href="modelos/precificacao/"><img src="modelos/precificacao.jpg" alt="Calculadora de preço de venda com etiqueta do preço sugerido e divisão de custos"></a>
+        <span class="kind">Dinheiro</span>
+        <h3>Calculadora de preço de venda</h3>
+        <p class="mute">Custos, tempo, custos fixos, impostos e taxas de cada canal viram o preço certo, e mostra quanto sobra de verdade no preço que você já cobra.</p>
+        <p class="for">Para quem vende produto ou serviço e não sabe se está lucrando</p>
+        <div class="acts"><a class="btn main" href="modelos/precificacao/">Testar o modelo</a><a class="btn" href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20uma%20calculadora%20de%20pre%C3%A7o%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero uma dessa</a></div>
+      </article>
+      <article class="model">
+        <a class="mshot" href="modelos/caixa/"><img src="modelos/caixa.jpg" alt="Controle de caixa do MEI com entradas, saídas, limite anual e gráfico do mês"></a>
+        <span class="kind">Dinheiro</span>
+        <h3>Controle de caixa do MEI</h3>
+        <p class="mute">Entradas e saídas, gráfico do mês, contas a pagar com aviso de atraso e quanto do limite anual do MEI já foi usado. Exporta pra planilha.</p>
+        <p class="for">Para MEIs e negócios de uma pessoa só</p>
+        <div class="acts"><a class="btn main" href="modelos/caixa/">Testar o modelo</a><a class="btn" href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20um%20controle%20de%20caixa%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um desse</a></div>
+      </article>
     </div>
   </div>
 </section>

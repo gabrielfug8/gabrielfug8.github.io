@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doceria Açúcar & Cia · cardápio</title>
+<meta name="claude:search" content="Modelo de cardápio digital para pequenos negócios, com uma doceria fictícia. O cliente escolhe os doces, monta o carrinho, preenche entrega e pagamento e envia o pedido pronto pelo WhatsApp. Visual rosa morango e chocolate, com doces ilustrados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday shop window: friendly, appetising, fast to order on a phone
+   IDEA a bakery's counter card: illustrated sweets with price tags, and an order slip that becomes a WhatsApp message
+   PICTURE each item drawn as its own sweet; the order slip with the live message preview
+   COLOUR strawberry pink #e8457c, chocolate #3b2219, milk white, pistachio #7cc47f for "added"
+   TYPE Baloo 2 800 display + Nunito text
+   LAYOUT laptop: menu grid left, sticky order slip right; phone: menu, sticky bottom bar opening the slip */
+:root{color-scheme:light;--bg:#fff7f9;--card:#fff;--ink:#3b2219;--mute:#7a5a4f;--line:#f3d4dd;--pk:#e8457c;--pkd:#c22d61;--ch:#3b2219;--pi:#7cc47f;--cr:#ffe8ee}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d1210;--card:#2a1a17;--ink:#fbeee9;--mute:#cdb1a8;--line:#43302b;--cr:#3a2420}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d1210;--card:#2a1a17;--ink:#fbeee9;--mute:#cdb1a8;--line:#43302b;--cr:#3a2420}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.demo{background:var(--ch);color:#ffe8ee;font-size:14px;padding:8px max(4vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.demo a{color:#fff;font-weight:800}
+.top{background:var(--pk);color:#fff;padding:22px max(4vw,16px) 26px;position:relative;overflow:hidden}
+.top .in{max-width:1200px;margin:auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.top svg.logo{width:72px;height:72px;flex:none}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:4px 0 0;font-weight:700;opacity:.95}
+.top .chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.top .chips span{background:rgb(255 255 255 / .18);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.top .chips .open::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9f5bb;margin-right:6px}
+.wrap{max-width:1200px;margin:auto;padding:22px max(4vw,16px) 120px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);z-index:3;padding-top:8px}
+.cats button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px}
+.cats button[aria-pressed=true]{background:var(--ch);border-color:var(--ch);color:#fff}
+.sec h2{font-size:28px;margin:18px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:6px;position:relative}
+.item.in-cart{border-color:var(--pi)}
+.item svg{width:100%;height:auto;aspect-ratio:16/10;background:var(--cr);border-radius:16px}
+.item h3{font-size:20px;margin-top:6px}
+.item p{margin:0;color:var(--mute);font-size:14px;flex:1}
+.item .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.price{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;white-space:nowrap}
+.add{background:var(--pk);color:#fff;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:800}
+.add:hover{background:var(--pkd)}
+.step{display:flex;align-items:center;gap:4px;background:var(--cr);border-radius:14px;padding:3px}
+.step button{width:38px;height:38px;border:0;border-radius:11px;background:var(--card);font-weight:800;font-size:20px;line-height:1}
+.step b{min-width:26px;text-align:center}
+.tag{position:absolute;top:22px;left:22px;background:var(--ch);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.slip{position:sticky;top:12px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
+.slip h2{font-size:26px}
+.lines{display:grid;gap:8px}
+.line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.line .q{background:var(--cr);border-radius:8px;padding:2px 8px;font-weight:800}
+.line .v{white-space:nowrap;font-weight:700}
+.empty{color:var(--mute);text-align:center;padding:18px 0}
+.tot{border-top:2px dashed var(--line);padding-top:10px;display:grid;gap:4px}
+.tot div{display:flex;justify-content:space-between}
+.tot .big{font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:800}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cr);padding:4px;border-radius:14px}
+.seg button{border:0;border-radius:11px;min-height:40px;background:none;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+label{font-weight:700;font-size:14px;display:grid;gap:4px}
+input,select,textarea{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 11px;min-height:44px;font-size:16px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.msg{background:#e7f8e8;color:#1f3b20;border-radius:14px 14px 14px 4px;padding:12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+:root[data-theme=dark] .msg{background:#1f3523;color:#dff5df}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .msg{background:#1f3523;color:#dff5df}}
+.send{background:#1f9d55;color:#fff;border:0;border-radius:16px;min-height:52px;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+.send:disabled{opacity:.5;cursor:default}
+.send svg{width:22px;height:22px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.err{color:#c22d61;font-size:14px;font-weight:700;margin:0}
+.bar{display:none}
+.cta{max-width:1200px;margin:0 auto 40px;padding:0 max(4vw,16px)}
+.cta div{background:var(--ch);color:#fff;border-radius:24px;padding:22px;display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta a{background:var(--pk);color:#fff;text-decoration:none;font-weight:800;border-radius:14px;padding:12px 18px;min-height:48px;display:inline-flex;align-items:center}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .slip{position:fixed;inset:auto 0 0 0;top:auto;border-radius:24px 24px 0 0;max-height:88vh;z-index:20;transform:translateY(105%);transition:transform .25s;box-shadow:0 -10px 40px rgb(0 0 0 / .25)}
+ .slip.open{transform:none}
+ .bar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:10;background:var(--ch);color:#fff;border:0;border-radius:18px;min-height:58px;padding:0 18px;align-items:center;justify-content:space-between;font-weight:800;font-size:17px;box-shadow:0 10px 30px rgb(0 0 0 / .3)}
+ .bar[hidden]{display:none}
+ .close{display:inline-flex!important}
+}
+.close{display:none;border:0;background:var(--cr);border-radius:12px;min-height:40px;padding:0 14px;font-weight:800;margin-left:auto}
+@media(prefers-reduced-motion:reduce){.slip{transition:none}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Modelo de demonstração · loja e dados fictícios</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
+
+<header class="top">
+  <div class="in">
+    <svg class="logo" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="35" fill="#fff"/><path d="M18 40h36l-4 18H22z" fill="#3b2219"/><path d="M18 40h36l-1 5H19z" fill="#5a3528"/><ellipse cx="36" cy="38" rx="19" ry="8" fill="#ffd1de"/><ellipse cx="36" cy="33" rx="14" ry="9" fill="#e8457c"/><circle cx="36" cy="22" r="5" fill="#c22d61"/><path d="M36 17c1-4 4-6 7-6" stroke="#7cc47f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Doceria Açúcar & Cia</h1>
+      <p>Bolos no pote, brigadeiros e bolos de festa feitos no dia</p>
+    </div>
+    <div class="chips"><span class="open">Aberto hoje, das 10h às 19h</span><span>Entrega R$ 8,00</span><span>Retirada grátis</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <nav class="cats" id="cats" aria-label="Categorias"></nav>
+    <div id="menu"></div>
+  </main>
+
+  <aside class="slip" id="slip" aria-label="Seu pedido">
+    <div style="display:flex;align-items:center;gap:10px"><h2>Seu pedido</h2><button class="close" id="close" type="button">Fechar</button></div>
+    <div class="lines" id="lines"></div>
+    <div class="tot" id="tot"></div>
+    <div class="seg" role="group" aria-label="Como receber">
+      <button type="button" data-mode="entrega">Entrega</button>
+      <button type="button" data-mode="retirada">Retirada</button>
+    </div>
+    <label for="f-nome">Seu nome<input id="f-nome" autocomplete="name" placeholder="Como te chamamos?"></label>
+    <label for="f-end" id="l-end">Endereço de entrega<input id="f-end" autocomplete="street-address" placeholder="Rua, número e bairro"></label>
+    <label for="f-pag">Pagamento
+      <select id="f-pag"><option>Pix</option><option>Cartão na entrega</option><option>Dinheiro</option></select>
+    </label>
+    <label for="f-troco" id="l-troco">Troco para quanto?<input id="f-troco" inputmode="decimal" placeholder="Ex.: 100"></label>
+    <label for="f-obs">Observação<textarea id="f-obs" placeholder="Ex.: sem granulado, é presente"></textarea></label>
+    <div><p class="hint" style="margin-bottom:6px">Mensagem que vai pro WhatsApp:</p><div class="msg" id="msg"></div></div>
+    <p class="err" id="err" hidden></p>
+    <button class="send" id="send" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.2-.7-2.7-1.1-4.4-3.9-4.5-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.3-.3.6-.3.7-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2Z"/></svg>Enviar pedido pelo WhatsApp</button>
+    <p class="hint">Nesta demonstração você escolhe o contato. Na versão da sua loja, o pedido vai direto pro seu número.</p>
+    <button type="button" id="clear" style="border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">Limpar pedido</button>
+  </aside>
+</div>
+
+<section class="cta"><div><div><h2 style="font-size:26px">Quer um cardápio assim pro seu negócio?</h2><p style="margin:4px 0 0;opacity:.9">Com sua marca, seus produtos e pedidos chegando direto no seu WhatsApp.</p></div><a href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20um%20card%C3%A1pio%20com%20pedido%20no%20WhatsApp%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um desse</a></div></section>
+
+<button class="bar" id="bar" type="button"><span id="barN">Ver pedido</span><span id="barV"></span></button>
+
+<script>
+{
+const CATS=[['pote','Bolos no pote'],['brig','Brigadeiros'],['bolo','Bolos inteiros'],['beb','Bebidas']];
+const ITEMS=[
+ {id:'p1',c:'pote',n:'Pote de ninho com morango',d:'Bolo branco, creme de leite ninho e morango fresco. 250 ml.',p:16,k:['#fff3d6','#e8457c']},
+ {id:'p2',c:'pote',n:'Pote de brigadeiro',d:'Massa de chocolate, brigadeiro cremoso e granulado belga. 250 ml.',p:15,k:['#6b3a2a','#3b2219']},
+ {id:'p3',c:'pote',n:'Pote de maracujá',d:'Bolo branco com mousse de maracujá e calda da fruta. 250 ml.',p:15,k:['#ffe38a','#f2b705']},
+ {id:'b1',c:'brig',n:'Caixa com 4 brigadeiros',d:'Tradicional, ninho, pistache e churros.',p:14,k:['#3b2219','#7cc47f'],t:'Mais pedido'},
+ {id:'b2',c:'brig',n:'Caixa com 12 brigadeiros',d:'Sabores sortidos, ótima pra presente.',p:39,k:['#3b2219','#e8457c']},
+ {id:'b3',c:'brig',n:'Brigadeiro de pistache',d:'Unidade, com pistache picado por cima.',p:4.5,k:['#7cc47f','#4f9a54']},
+ {id:'k1',c:'bolo',n:'Bolo de cenoura com cobertura',d:'Forma média, serve 10 fatias. Encomenda com 1 dia.',p:62,k:['#f28c38','#3b2219']},
+ {id:'k2',c:'bolo',n:'Bolo red velvet',d:'Dois andares, recheio de cream cheese. Serve 15 fatias.',p:110,k:['#b3123f','#fff3f6'],t:'Encomenda'},
+ {id:'d1',c:'beb',n:'Café coado 300 ml',d:'Grão especial da casa.',p:7,k:['#5a3528','#e8d3c4']},
+ {id:'d2',c:'beb',n:'Suco de laranja 400 ml',d:'Natural, feito na hora.',p:10,k:['#ffa630','#ffd166']}
+];
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FEE=8;
+const KEY='doceria-demo-v1';
+let st={cart:{p1:2,b1:1},mode:'entrega',nome:'Marina',end:'Rua das Flores, 120 · Jardim Primavera',pag:'Pix',troco:'',obs:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.cart)st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+function art(it){
+  const [a,b]=it.k;
+  if(it.c==='pote')return `<svg viewBox="0 0 160 100" aria-hidden="true"><ellipse cx="80" cy="92" rx="34" ry="5" fill="#000" opacity=".08"/><path d="M52 30h56l-5 58a6 6 0 0 1-6 5H63a6 6 0 0 1-6-5z" fill="#fff" opacity=".85"/><path d="M55 60h50l-2 26H57z" fill="${b}"/><path d="M54 45h52l-1 15H55z" fill="${a}"/><path d="M53 34h54l-1 11H54z" fill="${b}" opacity=".8"/><rect x="48" y="24" width="64" height="9" rx="4" fill="#3b2219"/><path d="M58 34v54" stroke="#fff" stroke-width="3" opacity=".5"/></svg>`;
+  if(it.c==='brig'){const n=it.id==='b3'?1:it.id==='b2'?6:4;let s='';for(let i=0;i<n;i++){const x=n===1?80:40+i*(80/(n-1||1));s+=`<ellipse cx="${x}" cy="72" rx="15" ry="4" fill="#000" opacity=".08"/><path d="M${x-15} 62h30l-3 10h-24z" fill="#c9a27e"/><circle cx="${x}" cy="54" r="13" fill="${i%2?b:a}"/><circle cx="${x-4}" cy="49" r="3" fill="#fff" opacity=".35"/>`}return `<svg viewBox="0 0 160 100" aria-hidden="true">${s}</svg>`}
+  if(it.c==='bolo')return `<svg viewBox="0 0 160 100" aria-hidden="true"><ellipse cx="80" cy="88" rx="50" ry="6" fill="#000" opacity=".08"/><rect x="30" y="84" width="100" height="5" rx="2" fill="#c9a27e"/><path d="M38 52h84v32H38z" fill="${a}"/><path d="M38 52h84v8H38z" fill="${b}"/><path d="M38 60q7 8 14 0t14 0 14 0 14 0 14 0 14 0" fill="${b}"/>${it.id==='k2'?`<path d="M50 30h60v22H50z" fill="${a}"/><path d="M50 30h60v6H50z" fill="${b}"/><circle cx="80" cy="24" r="6" fill="${a}"/>`:''}<path d="M44 56v26" stroke="#fff" stroke-width="3" opacity=".3"/></svg>`;
+  return `<svg viewBox="0 0 160 100" aria-hidden="true"><ellipse cx="80" cy="90" rx="26" ry="4" fill="#000" opacity=".08"/><path d="M60 26h40l-5 62H65z" fill="#fff" opacity=".85"/><path d="M62 40h36l-4 46H66z" fill="${a}"/><path d="M62 40h36l-1 8H63z" fill="${b}"/><path d="M88 26l8-16" stroke="#3b2219" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+
+function renderMenu(){
+  $('cats').innerHTML=CATS.map(([k,n],i)=>`<button type="button" data-cat="${k}" aria-pressed="${i===0}">${n}</button>`).join('');
+  $('menu').innerHTML=CATS.map(([k,n])=>`<section class="sec" id="cat-${k}"><h2>${n}</h2><div class="grid">${ITEMS.filter(i=>i.c===k).map(it=>`<article class="item" data-id="${it.id}">${art(it)}${it.t?`<span class="tag">${it.t}</span>`:''}<h3>${it.n}</h3><p>${it.d}</p><div class="row"><span class="price">${brl(it.p)}</span><span class="ctl"></span></div></article>`).join('')}</div></section>`).join('');
+}
+function renderCtl(){
+  document.querySelectorAll('.item').forEach(el=>{
+    const q=st.cart[el.dataset.id]||0;el.classList.toggle('in-cart',q>0);
+    el.querySelector('.ctl').innerHTML=q?`<span class="step"><button type="button" data-d="-1" aria-label="Tirar um">−</button><b>${q}</b><button type="button" data-d="1" aria-label="Pôr mais um">+</button></span>`:`<button class="add" type="button" data-d="1">Adicionar</button>`;
+  });
+}
+const lines=()=>ITEMS.filter(i=>st.cart[i.id]>0).map(i=>({...i,q:st.cart[i.id]}));
+function totals(){const sub=lines().reduce((s,i)=>s+i.p*i.q,0);const fee=st.mode==='entrega'&&sub>0?FEE:0;return{sub,fee,tot:sub+fee}}
+function message(){
+  const L=lines(),t=totals();
+  let m=`Olá! Quero fazer um pedido na Doceria Açúcar & Cia:\n\n`;
+  m+=L.map(i=>`${i.q}x ${i.n} — ${brl(i.p*i.q)}`).join('\n');
+  m+=`\n\nSubtotal: ${brl(t.sub)}`;
+  if(st.mode==='entrega')m+=`\nEntrega: ${brl(t.fee)}`;
+  m+=`\n*Total: ${brl(t.tot)}*\n\n`;
+  m+=`Nome: ${st.nome||'—'}\n`;
+  m+=st.mode==='entrega'?`Entrega em: ${st.end||'—'}\n`:`Vou retirar na loja\n`;
+  m+=`Pagamento: ${st.pag}`;
+  if(st.pag==='Dinheiro'&&st.troco)m+=` (troco para R$ ${st.troco})`;
+  if(st.obs)m+=`\nObservação: ${st.obs}`;
+  return m;
+}
+function renderSlip(){
+  const L=lines(),t=totals(),n=L.reduce((s,i)=>s+i.q,0);
+  $('lines').innerHTML=L.length?L.map(i=>`<div class="line"><span class="q">${i.q}x</span><span>${i.n}</span><span class="v">${brl(i.p*i.q)}</span></div>`).join(''):'<p class="empty">Seu pedido está vazio. Escolha um doce ao lado.</p>';
+  $('tot').innerHTML=L.length?`<div><span>Subtotal</span><span>${brl(t.sub)}</span></div>${st.mode==='entrega'?`<div><span>Entrega</span><span>${brl(t.fee)}</span></div>`:''}<div class="big"><span>Total</span><span>${brl(t.tot)}</span></div>`:'';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===st.mode));
+  $('l-end').hidden=st.mode!=='entrega';
+  $('l-troco').hidden=st.pag!=='Dinheiro';
+  $('msg').textContent=L.length?message():'Adicione itens para ver a mensagem.';
+  $('send').disabled=!L.length;
+  $('barN').textContent=n?`Ver pedido · ${n} ${n>1?'itens':'item'}`:'Seu pedido está vazio';
+  $('barV').textContent=n?brl(t.tot):'';
+  $('err').hidden=true;
+}
+function render(){renderCtl();renderSlip();save()}
+
+renderMenu();
+$('f-nome').value=st.nome;$('f-end').value=st.end;$('f-pag').value=st.pag;$('f-troco').value=st.troco;$('f-obs').value=st.obs;
+render();
+
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const id=b.closest('.item').dataset.id;st.cart[id]=Math.max(0,(st.cart[id]||0)+Number(b.dataset.d));if(!st.cart[id])delete st.cart[id];render()});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));const s=$('cat-'+b.dataset.cat);window.scrollTo({top:s.getBoundingClientRect().top+scrollY-70,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;render()});
+[['f-nome','nome'],['f-end','end'],['f-troco','troco'],['f-obs','obs']].forEach(([i,k])=>$(i).addEventListener('input',e=>{st[k]=e.target.value;renderSlip();save()}));
+$('f-pag').onchange=e=>{st.pag=e.target.value;render()};
+$('clear').onclick=()=>{st.cart={};render()};
+$('send').onclick=()=>{
+  if(!st.nome.trim()){$('err').textContent='Coloque seu nome pra loja saber de quem é o pedido.';$('err').hidden=false;$('f-nome').focus();return}
+  if(st.mode==='entrega'&&!st.end.trim()){$('err').textContent='Falta o endereço de entrega.';$('err').hidden=false;$('f-end').focus();return}
+  const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(message());a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+};
+$('bar').onclick=()=>{$('slip').classList.add('open')};
+$('close').onclick=()=>{$('slip').classList.remove('open')};
+}
+</script>
+</body>
+</html>

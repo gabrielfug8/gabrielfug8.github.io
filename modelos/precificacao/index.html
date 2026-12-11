@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de preço de venda</title>
+<meta name="claude:search" content="Calculadora de preço de venda para pequenos negócios e MEI. Você informa custos do produto, mão de obra, custos fixos, margem e impostos, e vê o preço sugerido em cada canal (Pix, débito, crédito, aplicativo de entrega), para onde vai cada real e quanto sobra no preço que já cobra. Visual branco com etiqueta de preço grande.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a shop owner: clear money, no jargon
+   IDEA a price tag on the counter: the result hangs as a big tag, the receipt below says where each real goes
+   PICTURE the tag with the suggested price, and one stacked bar splitting it into cost, fees, tax and profit
+   COLOUR white, black ink, profit green #0b7a4b, fees red #d63a2f, tax amber #c98a00, cost grey
+   TYPE Archivo expanded 800 for figures + Inter text
+   LAYOUT laptop: inputs left, sticky tag and receipt right; phone: tag first, inputs, table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111312);--panel:light-dark(#f4f4f2,#1b1e1c);--ink:light-dark(#121212,#f1f1ee);--mute:light-dark(#5c5f5d,#a5a9a6);--line:light-dark(#dcdcd8,#2f3330);--gr:light-dark(#0b7a4b,#43c788);--rd:light-dark(#d63a2f,#ff7b6e);--am:light-dark(#c98a00,#f0b93a);--cs:light-dark(#8a8f8b,#6f7571);--tag:light-dark(#fff4c2,#2e2a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em}
+h1{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(30px,4.4vw,46px)}
+h2{font-size:20px;font-weight:700;margin-bottom:12px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+.num{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.demo{background:var(--ink);color:var(--bg);font-size:14px;padding:8px max(4vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
+.demo a{color:inherit;font-weight:700}
+.head{padding:26px max(4vw,16px) 10px;max-width:1240px;margin:auto;display:flex;gap:12px 32px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.head p{margin:8px 0 0;color:var(--mute);max-width:56ch}
+.preset{display:grid;gap:4px;font-size:14px;font-weight:600}
+.main{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:28px;align-items:start}
+.card{background:var(--panel);border-radius:18px;padding:20px;margin-bottom:16px}
+.card h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:6px}
+label{font-size:14px;font-weight:600;display:grid;gap:4px}
+input,select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;min-height:44px;font-size:16px;width:100%}
+.money{position:relative}
+.money input{padding-left:38px;text-align:right;font-variant-numeric:tabular-nums}
+.money::before{content:"R$";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:15px;pointer-events:none}
+.pct{position:relative}
+.pct input{padding-right:32px;text-align:right;font-variant-numeric:tabular-nums}
+.pct::after{content:"%";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.rows{display:grid;gap:8px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 150px 44px;gap:8px;align-items:center}
+.x{border:1px solid var(--line);background:var(--bg);border-radius:10px;height:44px;font-size:20px;color:var(--mute)}
+.x:hover{color:var(--rd);border-color:var(--rd)}
+.addr{border:1px dashed var(--line);background:none;border-radius:10px;min-height:44px;font-weight:600;margin-top:8px;width:100%}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.calc{font-size:14px;color:var(--mute);margin:10px 0 0}
+.calc b{color:var(--ink)}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px 12px;align-items:center}
+.ch span{font-weight:600}
+.side{position:sticky;top:12px;display:grid;gap:16px}
+.tag{background:var(--tag);border-radius:18px 18px 18px 18px;padding:22px 22px 20px 54px;position:relative;clip-path:polygon(28px 0,100% 0,100% 100%,28px 100%,0 50%)}
+.tag::before{content:"";position:absolute;left:20px;top:50%;width:16px;height:16px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}
+.tag .lab{font-weight:700;font-size:15px}
+.tag .big{font-size:clamp(46px,6vw,64px);line-height:1;margin:6px 0 8px;display:block}
+.tag select{width:auto;min-height:40px;background:transparent;border-color:color-mix(in srgb,var(--ink) 25%,transparent);font-weight:700}
+.split{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:6px 0 12px}
+.split i{display:block;height:100%}
+.leg{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.leg li{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:15px}
+.leg li i{width:14px;height:14px;border-radius:4px}
+.leg .p{color:var(--mute);font-size:14px;width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.leg .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
+.warn{background:color-mix(in srgb,var(--rd) 12%,var(--bg));color:var(--rd);border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.lu{color:var(--gr);font-weight:700}
+td.neg{color:var(--rd);font-weight:700}
+tr.sel td{background:color-mix(in srgb,var(--gr) 9%,transparent)}
+.check{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:end}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+details p{color:var(--mute);font-size:15px;margin:6px 0}
+.cta{max-width:1240px;margin:0 auto 40px;padding:0 max(4vw,16px)}
+.cta div{background:var(--ink);color:var(--bg);border-radius:20px;padding:22px;display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta a{background:var(--gr);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:12px 18px;min-height:48px;display:inline-flex;align-items:center}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+@media(max-width:560px){.g3,.g2{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:minmax(0,1fr) 120px 44px}.check{grid-template-columns:minmax(0,1fr)}.tag{padding-left:46px}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Modelo de demonstração · valores e taxas de exemplo</span><a href="../../#modelos">Feito por F.U.G · ver mais modelos</a></div>
+
+<header class="head">
+  <div>
+    <h1>Quanto cobrar pelo seu produto</h1>
+    <p>Coloque seus custos e a margem que quer ganhar. A calculadora mostra o preço certo em cada forma de pagamento e para onde vai cada real.</p>
+  </div>
+  <label class="preset" for="preset">Começar de um exemplo
+    <select id="preset"><option value="0">Caixa com 12 brigadeiros</option><option value="1">Corte de cabelo masculino</option><option value="2">Camiseta estampada</option></select>
+  </label>
+</header>
+
+<div class="main">
+  <div>
+    <section class="card">
+      <h2>Custos de cada unidade<small>material, ingredientes, embalagem</small></h2>
+      <div class="rows" id="rows"></div>
+      <button class="addr" id="addRow" type="button">+ Adicionar custo</button>
+    </section>
+
+    <section class="card">
+      <h2>Seu tempo<small>mão de obra também é custo</small></h2>
+      <div class="g2">
+        <label for="min">Minutos pra fazer uma unidade<input id="min" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label for="hora">Quanto vale sua hora<span class="money"><input id="hora" type="number" min="0" step="0.5" inputmode="decimal"></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Custos fixos do mês<small>aluguel, luz, internet, DAS do MEI</small></h2>
+      <div class="g2">
+        <label for="fixo">Total por mês<span class="money"><input id="fixo" type="number" min="0" step="10" inputmode="decimal"></span></label>
+        <label for="qtd">Unidades vendidas por mês<input id="qtd" type="number" min="1" step="1" inputmode="numeric"></label>
+      </div>
+      <p class="calc" id="fixoCalc"></p>
+    </section>
+
+    <section class="card">
+      <h2>Margem e impostos</h2>
+      <div class="g2">
+        <label for="margem">Lucro que você quer<span class="pct"><input id="margem" type="number" min="0" max="80" step="1" inputmode="decimal"></span></label>
+        <label for="imp">Impostos sobre a venda<span class="pct"><input id="imp" type="number" min="0" max="40" step="0.5" inputmode="decimal"></span></label>
+      </div>
+      <p class="calc">MEI paga um valor fixo por mês: deixe 0% aqui e coloque o DAS nos custos fixos. No Simples Nacional, a alíquota começa em 4% no comércio e 6% em serviços.</p>
+    </section>
+
+    <section class="card">
+      <h2>Taxas de cada canal<small>exemplos, confira as suas</small></h2>
+      <div class="ch" id="chans"></div>
+    </section>
+  </div>
+
+  <aside class="side">
+    <div class="tag" aria-live="polite">
+      <span class="lab">Preço sugerido no</span>
+      <select id="canal" aria-label="Canal"></select>
+      <span class="big num" id="preco"></span>
+      <span id="lucroTxt" style="font-weight:600"></span>
+    </div>
+    <div id="warn" class="warn" hidden></div>
+    <section class="card" style="margin:0">
+      <h2>Para onde vai cada real</h2>
+      <div class="split" id="split" role="img"></div>
+      <ul class="leg" id="leg"></ul>
+    </section>
+    <section class="card" style="margin:0">
+      <h2>Preço em todos os canais</h2>
+      <div class="scroll"><table><thead><tr><th>Canal</th><th>Preço</th><th>Taxa</th><th>Lucro</th></tr></thead><tbody id="tab"></tbody></table></div>
+    </section>
+    <section class="card" style="margin:0">
+      <h2>E o preço que você já cobra?</h2>
+      <div class="check">
+        <p class="calc" style="margin:0" id="chkTxt"></p>
+        <label for="atual">Preço atual<span class="money"><input id="atual" type="number" min="0" step="0.5" inputmode="decimal"></span></label>
+      </div>
+      <details><summary>Como a conta é feita</summary>
+        <p>Custo da unidade = materiais + (minutos ÷ 60 × valor da hora) + (custos fixos ÷ unidades por mês).</p>
+        <p>Preço = custo ÷ (1 − taxa do canal − impostos − lucro). Assim a taxa, o imposto e o lucro saem do preço final, e não do custo.</p>
+      </details>
+    </section>
+  </aside>
+</div>
+
+<section class="cta"><div><div><h2 style="font-size:24px;margin:0">Quer uma calculadora com os números do seu negócio?</h2><p style="margin:4px 0 0;opacity:.8">Com seus produtos cadastrados, suas taxas e sua marca.</p></div><a href="https://wa.me/5511910909371?text=Oi%20Gabriel!%20Quero%20uma%20calculadora%20de%20pre%C3%A7o%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero uma dessa</a></div></section>
+
+<script>
+{
+const PRESETS=[
+ {n:'Caixa com 12 brigadeiros',rows:[['Chocolate e leite condensado',9.8],['Granulado e forminhas',2.6],['Caixa e laço',4.2]],min:35,hora:20,fixo:950,qtd:180,margem:25,imp:0,atual:39},
+ {n:'Corte de cabelo masculino',rows:[['Produtos (pomada, lâmina, toalha)',4.5]],min:40,hora:30,fixo:2400,qtd:260,margem:30,imp:0,atual:45},
+ {n:'Camiseta estampada',rows:[['Camiseta lisa',18],['Estampa e tinta',6.5],['Embalagem e etiqueta',2.3]],min:15,hora:22,fixo:1300,qtd:150,margem:30,imp:4,atual:69.9}
+];
+const CH=[['pix','Pix ou dinheiro',0],['deb','Cartão de débito',1.99],['cre','Crédito à vista',3.49],['par','Crédito em 3x',6.9],['app','App de entrega',27]];
+const KEY='precificacao-demo-v1';
+const $=id=>document.getElementById(id);
+const brl=v=>isFinite(v)?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';
+const pc=v=>(Math.round(v*10)/10).toLocaleString('pt-BR')+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fromPreset=i=>{const p=PRESETS[i];return{preset:i,rows:p.rows.map(r=>[...r]),min:p.min,hora:p.hora,fixo:p.fixo,qtd:p.qtd,margem:p.margem,imp:p.imp,atual:p.atual,fees:Object.fromEntries(CH.map(c=>[c[0],c[2]])),canal:'pix'}};
+let st=fromPreset(0);
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.rows))st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+
+function renderRows(){
+  $('rows').innerHTML=st.rows.map((r,i)=>`<div class="r"><input aria-label="Nome do custo" data-i="${i}" data-k="0" value="${esc(r[0])}" placeholder="Ex.: embalagem"><span class="money"><input aria-label="Valor" type="number" min="0" step="0.1" inputmode="decimal" data-i="${i}" data-k="1" value="${r[1]}"></span><button class="x" type="button" data-del="${i}" aria-label="Remover">×</button></div>`).join('');
+}
+function renderInputs(){
+  $('preset').value=st.preset;
+  ['min','hora','fixo','qtd','margem','imp','atual'].forEach(k=>$(k).value=st[k]);
+  $('chans').innerHTML=CH.map(([k,l])=>`<span>${l}</span><span class="pct"><input type="number" min="0" max="50" step="0.01" inputmode="decimal" data-fee="${k}" value="${st.fees[k]}" aria-label="Taxa ${l}"></span>`).join('');
+  $('canal').innerHTML=CH.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+  $('canal').value=st.canal;
+  renderRows();
+}
+function compute(){
+  const mat=st.rows.reduce((s,r)=>s+n(r[1]),0);
+  const mao=n(st.min)/60*n(st.hora);
+  const fx=n(st.qtd)>0?n(st.fixo)/n(st.qtd):0;
+  const custo=mat+mao+fx;
+  const res=CH.map(([k,l])=>{const f=n(st.fees[k])/100,t=n(st.imp)/100,m=n(st.margem)/100,d=1-f-t-m;const p=d>0.05?custo/d:NaN;return{k,l,f,p,taxa:p*f,imp:p*t,lucro:p*m}});
+  return{mat,mao,fx,custo,res};
+}
+function render(){
+  const c=compute();const sel=c.res.find(r=>r.k===st.canal)||c.res[0];
+  $('fixoCalc').innerHTML=`Cada unidade carrega <b>${brl(c.fx)}</b> dos custos fixos.`;
+  const bad=!isFinite(sel.p);
+  $('warn').hidden=!bad;
+  $('warn').textContent='Taxa, impostos e lucro somam quase 100% do preço. Diminua a margem para a conta fechar.';
+  $('preco').textContent=bad?'—':brl(sel.p);
+  $('lucroTxt').textContent=bad?'':`Você lucra ${brl(sel.lucro)} por unidade`;
+  const parts=[['Materiais',c.mat,'var(--cs)'],['Seu tempo',c.mao,'color-mix(in srgb,var(--cs) 60%,var(--bg))'],['Custos fixos',c.fx,'color-mix(in srgb,var(--cs) 35%,var(--bg))'],['Taxa do canal',sel.taxa,'var(--rd)'],['Impostos',sel.imp,'var(--am)'],['Seu lucro',sel.lucro,'var(--gr)']];
+  const tot=bad?0:sel.p;
+  $('split').innerHTML=bad?'':parts.filter(p=>p[1]>0).map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${p[0]}"></i>`).join('');
+  $('split').setAttribute('aria-label',bad?'Sem preço possível':parts.map(p=>`${p[0]} ${brl(p[1])}`).join(', '));
+  $('leg').innerHTML=parts.map(p=>`<li><i style="background:${p[2]}"></i><span>${p[0]}</span><span class="p">${bad?'':pc(p[1]/tot*100)}</span><span class="v">${bad?'—':brl(p[1])}</span></li>`).join('');
+  $('tab').innerHTML=c.res.map(r=>`<tr class="${r.k===st.canal?'sel':''}"><td>${r.l}</td><td class="num" style="font-weight:700">${brl(r.p)}</td><td>${isFinite(r.p)?brl(r.taxa):'—'}</td><td class="lu">${isFinite(r.p)?brl(r.lucro):'—'}</td></tr>`).join('');
+  const a=n(st.atual);
+  if(a>0){
+    const f=n(st.fees[sel.k])/100,t=n(st.imp)/100;const luc=a-c.custo-a*f-a*t;const m=luc/a*100;
+    $('chkTxt').innerHTML=luc>=0?`Cobrando <b>${brl(a)}</b> no ${sel.l.toLowerCase()}, sobram <b style="color:var(--gr)">${brl(luc)}</b> por unidade (${pc(m)} do preço).`:`Cobrando <b>${brl(a)}</b> no ${sel.l.toLowerCase()}, você <b style="color:var(--rd)">perde ${brl(-luc)}</b> por unidade.`;
+  }else $('chkTxt').textContent='Digite o preço que você cobra hoje para ver quanto sobra de verdade.';
+  save();
+}
+renderInputs();render();
+$('preset').onchange=e=>{const fees=st.fees;st=fromPreset(+e.target.value);st.fees=fees;renderInputs();render()};
+$('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;st.rows[+t.dataset.i][+t.dataset.k]=t.dataset.k==='1'?n(t.value):t.value;render()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;st.rows.splice(+b.dataset.del,1);renderRows();render()});
+$('addRow').onclick=()=>{st.rows.push(['',0]);renderRows();render();const ins=$('rows').querySelectorAll('input[data-k="0"]');ins[ins.length-1].focus()};
+['min','hora','fixo','qtd','margem','imp','atual'].forEach(k=>$(k).addEventListener('input',e=>{st[k]=e.target.value;render()}));
+$('chans').addEventListener('input',e=>{const k=e.target.dataset.fee;if(k){st.fees[k]=e.target.value;render()}});
+$('canal').onchange=e=>{st.canal=e.target.value;render()};
+}
+</script>
+</body>
+</html>
