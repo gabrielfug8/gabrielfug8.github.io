@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>F.U.G Portfólio</title>
-<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra modelos prontos para pequenos negócios (cardápio com pedido no WhatsApp, calculadora de preço, caixa do MEI e finanças pessoais com leitura de holerite, agendamento, orçamento, catálogo com estoque, fiado e mensalidades, painel de atendimentos e ordem de serviço), um modelo de portfólio para quem trabalha com áudio e vídeo com formulário de briefing e os projetos Padronização de Tratativa (triagem de chamados de entrega), F.U.G (organizador de coleções e radar de preços), Fichário da Facul (agenda e caderno de estudos) e um robô de parciais horárias, os serviços oferecidos, como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
+<meta name="claude:search" content="Portfólio de freelancer da marca F.U.G, de Gabriel Henrique Souza Lima, com sites, apps e ferramentas web. Mostra modelos prontos para pequenos negócios (cardápio com pedido no WhatsApp, calculadora de preço, caixa do MEI e finanças pessoais com leitura de holerite, agendamento, orçamento, catálogo com estoque, fiado e mensalidades, painel de atendimentos e ordem de serviço), um modelo de portfólio para quem trabalha com áudio e vídeo com formulário de briefing e os projetos Padronização de Tratativa (triagem de chamados de entrega), F.U.G (organizador de coleções e radar de preços), Fichário da Facul (agenda e caderno de estudos) e um robô de parciais horárias, os serviços oferecidos, o método de trabalho com uma equipe de IAs coordenada (coordenador, lógica, código, terminal e memória do projeto), como funciona o trabalho e o contato. Visual escuro em roxo e rosa, com prints dos apps em janelas de navegador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -155,6 +155,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 @media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}.steps::before{display:none}}
 @media(max-width:760px){.hero .head,.proj,.contact .wrap{grid-template-columns:minmax(0,1fr)}.proj:nth-of-type(even) .shot{order:0}nav.top .links a{padding:6px 8px;font-size:14px}}
 @media(max-width:600px){nav.top .links{display:none}.stage{height:auto;display:grid;gap:14px}.win{position:relative;width:100%;top:0}.w2{display:none}.steps{grid-template-columns:minmax(0,1fr)}.hero::after{height:22%}}
+.method{background:var(--bg2)}
+.mlead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center;padding:28px;border:1px solid var(--pk);border-radius:20px;background:var(--bg);margin-bottom:20px}
+.mlead h3{font-size:clamp(24px,2.6vw,32px);font-weight:900;margin-bottom:10px}
+.mlead .kind,.team .kind{display:inline-block;font-size:14px;font-weight:700;color:var(--pk);margin-bottom:8px}
+.mlead p{color:var(--mute)}
+.mlead p+p{margin-top:10px}
+.mlead svg{width:100%;height:auto}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mate{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.mate b{font-size:18px;font-weight:900}
+.mate b i{font-style:normal;margin-right:6px}
+.mate span{color:var(--mute);font-size:15px}
+.mflow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0 0;padding:0;list-style:none;counter-reset:f}
+.mflow li{counter-increment:f;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mflow li::before{content:counter(f);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pu);color:#fff;font-weight:800;font-size:14px;margin-bottom:8px}
+.mflow h4{margin:0 0 4px;font-size:17px}
+.mflow p{color:var(--mute);font-size:14px}
+.mnote{margin-top:18px;color:var(--mute);font-size:15px;max-width:80ch}
+@media(max-width:980px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}.mflow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.mlead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.team,.mflow{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.toast{transition:none}}
 </style>
 </head>
@@ -174,6 +195,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
       <a href="#projetos">Projetos</a>
       <a href="#modelos">Modelos</a>
       <a href="#servicos">Serviços</a>
+      <a href="#metodo">Método</a>
       <a href="#precos">Preços</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#contato">Contato</a>
@@ -232,15 +254,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
       <div>
         <span class="kind">App web instalável</span>
         <h3>F.U.G, organizador de cultura</h3>
-        <p class="prob">Livros, mangás, HQs, filmes, séries e jogos espalhados em lista, planilha e memória. Faltava um lugar só para ver o que tenho, o que falta e onde está mais barato.</p>
+        <p class="prob">Livros, mangás, HQs, filmes, séries e jogos espalhados em lista, planilha e memória. Faltava um lugar só para ver o que tenho, o que falta e onde está mais barato. Hoje ele já passou da versão 70.</p>
         <ul>
           <li>Cadastro rápido pelo ISBN ou lendo o código de barras, com capa e resumo automáticos</li>
-          <li>Radar de preços que encontra a melhor oferta de cada volume</li>
-          <li>Importa a lista do MyAnimeList e de outros apps</li>
-          <li>Conta na nuvem para usar no celular e no PC, com backup automático</li>
-          <li>Instala como app na tela inicial do celular</li>
+          <li>Compara o preço de cada volume nas lojas do Brasil e mostra o menor preço do livro novo</li>
+          <li>Rede social dos amigos: feed, comentários, enquetes e leitura em conjunto sem spoiler</li>
+          <li>Imagem pronta para os stories com a capa da obra, resumo do mês e retrospectiva do ano</li>
+          <li>Cronômetro de leitura, diário automático e importação do MyAnimeList, Skoob e Goodreads</li>
+          <li>Privacidade primeiro: tudo o que é compartilhado começa desligado</li>
         </ul>
-        <div class="tags"><span>HTML, CSS e JavaScript</span><span>PWA</span><span>Cloudflare Workers</span><span>APIs externas</span></div>
+        <div class="tags"><span>HTML, CSS e JavaScript</span><span>PWA</span><span>Cloudflare Workers</span><span>APIs externas</span><span>Testes automáticos</span><span>Feito com equipe de IAs</span></div>
         <div class="acts"><a class="btn main" href="https://fug-org-def.fug-org.workers.dev/" target="_blank" rel="noopener">Abrir o app</a></div>
       </div>
     </article>
@@ -419,6 +442,59 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
         <p class="for">Para pequenos negócios, criadores e estudantes</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="band method" id="metodo">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Meu método: uma equipe de IAs</h2>
+      <p class="mute">Eu não trabalho com uma IA só. Montei um time em que cada IA faz o que faz melhor, com um coordenador que confere tudo antes de chegar em você.</p>
+    </div>
+
+    <div class="mlead">
+      <svg viewBox="0 0 360 230" aria-hidden="true">
+        <g stroke="#2e2449" stroke-width="3" stroke-dasharray="6 6" fill="none">
+          <path d="M180 115 60 40M180 115 300 40M180 115 50 190M180 115 310 190M180 115 180 26M180 115 180 206"/>
+        </g>
+        <circle cx="180" cy="115" r="44" fill="#9333ea"/><circle cx="180" cy="115" r="44" fill="none" stroke="#ec4899" stroke-width="4"/>
+        <text x="180" y="111" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="15" fill="#fff">Coordenador</text>
+        <text x="180" y="129" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="#f4efff">planeja e revisa</text>
+        <g font-family="Inter,sans-serif" font-weight="700" font-size="12" fill="#f4efff" text-anchor="middle">
+          <rect x="18" y="22" width="84" height="34" rx="10" fill="#1b1430" stroke="#c084fc"/><text x="60" y="44">Lógica</text>
+          <rect x="258" y="22" width="84" height="34" rx="10" fill="#1b1430" stroke="#c084fc"/><text x="300" y="44">Muito código</text>
+          <rect x="8" y="172" width="84" height="34" rx="10" fill="#1b1430" stroke="#c084fc"/><text x="50" y="194">Testes</text>
+          <rect x="268" y="172" width="84" height="34" rx="10" fill="#1b1430" stroke="#c084fc"/><text x="310" y="194">Terminal</text>
+          <rect x="138" y="4" width="84" height="30" rx="10" fill="#1b1430" stroke="#c084fc"/><text x="180" y="24">Leitura</text>
+          <rect x="128" y="196" width="104" height="30" rx="10" fill="#ec4899" stroke="#ec4899"/><text x="180" y="216" fill="#1a0612">Memória</text>
+        </g>
+      </svg>
+      <div>
+        <span class="kind">Como o F.U.G é feito hoje</span>
+        <h3>Você conversa com um, e um time trabalha</h3>
+        <p>Você me diz o que precisa. Um coordenador divide o pedido em tarefas pequenas e passa cada uma para a IA certa: uma para lógica, outra para muito código, outra para leitura rápida, outra para o terminal. Para economizar, a tarefa vai sempre para a IA mais barata que resolve.</p>
+        <p>Todas trabalham lado a lado numa tela só, e o projeto tem uma memória própria, com as regras, as decisões e o histórico. Assim nada se perde de uma conversa para outra.</p>
+      </div>
+    </div>
+
+    <div class="team">
+      <div class="mate"><span class="kind">Coordenador</span><b><i>🧠</i>Claude Opus</b><span>Planeja, decide, revisa o que as outras fizeram e conversa com você.</span></div>
+      <div class="mate"><span class="kind">Funções novas</span><b><i>⚙️</i>Claude Sonnet</b><span>Lógica, funções novas e correção de erros.</span></div>
+      <div class="mate"><span class="kind">Tarefas rápidas</span><b><i>🔎</i>Claude Haiku</b><span>Lê, procura, resume e troca textos pequenos.</span></div>
+      <div class="mate"><span class="kind">Trabalho pesado</span><b><i>🧱</i>Codex</b><span>Muito código, vários arquivos e testes grandes.</span></div>
+      <div class="mate"><span class="kind">Terminal</span><b><i>💻</i>OpenCode</b><span>Comandos, versões salvas e mudanças repetitivas.</span></div>
+      <div class="mate"><span class="kind">Memória</span><b><i>🗂️</i>Cérebro do projeto</b><span>Notas com regras, visão, design e histórico, que todas as IAs leem antes de começar.</span></div>
+    </div>
+
+    <ol class="mflow">
+      <li><h4>Planeja</h4><p>O pedido vira tarefas pequenas, cada uma com um critério de pronto.</p></li>
+      <li><h4>Divide</h4><p>Cada tarefa vai para a IA certa.</p></li>
+      <li><h4>Testa</h4><p>Testes automáticos no celular e no computador. Só sai sem erro.</p></li>
+      <li><h4>Revisa</h4><p>O coordenador confere tudo o que foi feito.</p></li>
+      <li><h4>Entrega</h4><p>Versão nova, lista de novidades e o que ainda não foi testado, com honestidade.</p></li>
+    </ol>
+
+    <p class="mnote">Regras que nunca mudam: nenhuma IA apaga dados das pessoas, nenhuma vê senhas ou chaves, e tudo o que é compartilhado começa desligado. Eu desenho o processo, as regras e os testes; o código é escrito com o apoio desse time de IAs.</p>
   </div>
 </section>
 
